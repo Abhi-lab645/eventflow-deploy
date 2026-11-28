@@ -1,9 +1,9 @@
 # 16 — Pre-Cloud Deployment Readiness & Delivery Report
 
 ## 1. Readiness Classification
-**BLOCKED FOR LIVE RELEASE (cloud accounts not connected and API regression suite red)**
+**PARTIALLY DEPLOYED (Neon DB live, GitHub `Abhi-lab645/eventflow-deploy` live, Vercel `eventflow-web-two.vercel.app` live; Render API, Google OAuth, and Resend credentials pending user account setup)**
 
-*(Cannot be classified `READY FOR PUBLIC ACADEMIC DEMONSTRATION` until GitHub, Neon, Render, Vercel, Google OAuth, and Resend are configured, API regressions pass, and post-deployment live HTTPS verification passes.)*
+*(Cannot be classified `READY FOR PUBLIC ACADEMIC DEMONSTRATION` until the Render Docker backend is created with `.env.cloud.local` + Resend + Google OAuth values, `API_URL` is set on Vercel with one redeploy, and end-to-end live HTTPS verification passes.)*
 
 ## 2. Planned Zero-Cost Hosting Architecture (`₹0 / month`)
 - **Frontend:** Vercel Hobby (`apps/web`, [apps/web/vercel.json](file:///Users/abhinavkumar/agent-abhi/eventflow/apps/web/vercel.json))
@@ -22,4 +22,10 @@
 5. Created multi-stage `Dockerfile` (`~150 MB`, non-root `node`), `.dockerignore`, `render.yaml`, `apps/web/vercel.json`, `.env.production.example`, and full deployment runbooks `docs/deployment/00`–`16`.
 
 ## 4. Next Immediate Actions
-The separate public `Abhi-lab645/eventflow-deploy` repository now exists. Push the prepared source, authenticate Neon, and connect Render, Google Cloud, and Resend. Resolve the API suite failures documented in `13-hosted-test-results.md` before publishing the hosted service. Then provision the restricted Neon role, configure Render and Vercel with server-side secrets, and run live HTTPS acceptance tests.
+1. **Completed:**
+   - **Neon Free (`shy-math-67517150`, `aws-ap-southeast-1`):** All 43 migrations applied, 44 system permissions seeded (`0` demo personas / `0` AI rows), `eventflow_runtime` locked with `NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS` and verified (`42501` denied without `eventflow_app` tenant tx). Runtime URI + `SESSION_SECRET`, `FILE_SIGNING_SECRET`, `EVENTFLOW_QR_SECRET` saved in git-ignored `.env.cloud.local`.
+   - **GitHub (`Abhi-lab645/eventflow-deploy`, `main`):** Pushed clean non-AI deployment snapshot (102 frozen AI files and history excluded; `0` secrets; `.env`/`.storage`/`uploads`/docs excluded).
+   - **Vercel (`eventflow-web`):** Deployed cleanly to `https://eventflow-web-two.vercel.app` (`NEXT_PUBLIC_AI_ENABLED=false`, `NEXT_PUBLIC_DEMO_AUTH_ENABLED=false`; live checks confirmed `/`: `200`, `/login` chunks: `0` demo persona leaks, `/chat`: `307 /dashboard`).
+2. **Remaining User Actions:**
+   - Create Render Free Docker Web Service from `Abhi-lab645/eventflow-deploy` using `render.yaml` / `Dockerfile` with secrets from `.env.cloud.local`, `WEB_APP_URL`/`APP_BASE_URL`/`CORS_ORIGIN` = `https://eventflow-web-two.vercel.app`, Resend (`RESEND_API_KEY`, `EVENTFLOW_EMAIL_FROM`), and Google OAuth (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REDIRECT_URI` = `https://eventflow-web-two.vercel.app/api/v1/auth/google/callback`).
+   - Add `API_URL` and `INTERNAL_API_URL` (the Render URL) to Vercel project `eventflow-web` and redeploy once (`vercel deploy --prod`), then verify end-to-end hosted auth and event flows.
