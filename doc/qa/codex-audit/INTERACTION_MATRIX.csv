@@ -1,0 +1,52 @@
+route,persona,control,action,result,status,evidence
+/login,Anonymous,Quick Demo Persona Switcher,open,seven personas shown,PASS,BR-001
+/login,Student,Sign In,select Student,redirect to dashboard,PASS,BR-001
+/dashboard,Student,Manage Event,click,event workspace opens with organizer tabs,FAIL,BR-002
+/dashboard,Student,View Pass,click,event workspace opens instead of pass,FAIL,BR-011
+/events/[eventId],Student,Open sidebar menu,click at 390px,no visible drawer,FAIL,BR-003
+/events/[eventId],Student,AI Copilot,inspect link,/chat exposed during freeze,FAIL,BR-002
+/dashboard,Student,Account menu,open,AI Copilot link exposed,FAIL,BR-004
+/dashboard,Administrator,Approvals,click,approvals inbox renders,PASS,BR-005
+/dashboard,Finance Officer,University Budgets,click,budget directory renders,PASS,BR-007
+/,Anonymous,Get Started,click,registration page renders,PASS,BR-008
+/,Anonymous,Discover,click,catalog renders,PASS,BR-008
+/post-event,Student,Settle,click,reconciliation page with enabled Create Settlement Draft opens,FAIL,BR-014
+/events/[eventId]/finance/reconciliation,Student,Create Settlement Draft,inspect only,enabled despite no finance role; API source lacks role check,FAIL,BR-014
+/my-tickets,Student,Show QR Pass,click,QR overlay with image renders,PASS,BR-015
+/my-tickets,Student,QR overlay Escape,press Escape,overlay remains open,FAIL,BR-015
+/my-tickets,Student,QR overlay Done,click,overlay closes,PASS,BR-015
+/my-tickets,Student,Full Ticket,click,owned ticket detail renders,PASS,BR-016
+/my-tickets/[ticketId],Student,Back to Tickets,click,ticket list renders,PASS,BR-016
+/my-tickets,Student,USED filter,click,no-matches state renders,PASS,BR-017
+/my-tickets,Student,View Registrations,click,registration table renders,PASS,BR-017
+/my-registrations,Student,View Ticket,click,unfiltered list opens without selected event pass,FAIL,BR-018
+/dashboard,All seven demo personas,Desktop sidebar,inspect at 1440px,broad shared management links shown across distinct roles,FAIL,BR-019
+/approvals,Student,Approvals sidebar link,click,university-wide inbox with 114 requests and Review links renders,FAIL,BR-020
+/my-registrations,Student,Confirmed registration title,click,detail renders without pass link,FAIL,BR-022
+/post-event,Student,Direct URL,open,access denied after current uncommitted changes,REGRESSION_CHECK,BR-023
+/events/[eventId]/finance/reconciliation,Student,Direct URL,open,access denied after current uncommitted changes,REGRESSION_CHECK,BR-023
+/approvals,Student,Direct URL,open,access restricted after current uncommitted changes,REGRESSION_CHECK,BR-024
+/dashboard,Student,Mobile menu,click,visible participant navigation drawer opens,REGRESSION_CHECK,BR-025
+/dashboard,Student,View Pass,inspect link,still points to event workspace,FAIL,BR-025
+/events/[eventId]/schedule,Student,Visual Timeline,click,empty visual timeline displayed,PASS,BR-026
+/events/[eventId]/sessions,Student,WORKSHOP and KEYNOTE filters,click,legacy SESSION records disappear with no matching category,FAIL,BR-027
+/events/[eventId]/sessions,Student,All Sessions,click,two legacy SESSION records restored,PASS,BR-027
+/events/[eventId]/feedback,Student,Close Survey,inspect only,enabled organizer lifecycle control visible,FAIL,BR-028
+/events/[eventId]/feedback/responses,Student,Responses & Analytics,click,permission denial shown with zero response data,REGRESSION_CHECK,BR-028
+/events/[eventId]/feedback/respond,Student,Participant response route,open,already-submitted state and return links render,PASS,BR-028
+/post-event,CSE Organizer,Institutional overview,open,1371 all-department events and Settle links render,FAIL,BR-030
+/events/[eventId]/finance/reconciliation,CSE Organizer,Settle link,click,reconciliation with enabled draft control renders; ownership unverified,PARTIAL,BR-030
+/approvals,CSE Organizer,Direct URL,open,workspace restricted with no request rows,REGRESSION_CHECK,BR-031
+/events/new,CSE Organizer,Create Event page,open,draft form and default-date blocking/advisory conflicts render,PARTIAL,BR-032
+/proposals,CSE Organizer,Proposal list,open,105 rows and status filters render,PARTIAL,BR-033
+/proposals/[proposalId],CSE Organizer,Proposal row,click,draft dossier and Edit Proposal link render; ownership unverified,PARTIAL,BR-033
+/events/[eventId]/incidents,CSE Organizer,Incident page,open,zero-incident state and report controls render,PARTIAL,BR-035
+/events/[eventId]/live-ops,CSE Organizer,Live Ops page,open,100 percent readiness with zero mandatory requirements,FAIL,BR-035
+/events/[eventId]/readiness,CSE Organizer,Review link,click,Ready for Operations with zero checklists and 0 of 0 marked 100 percent,FAIL,BR-036
+/events/[eventId]/teams,CSE Organizer,Direct route,open and await settled data,zero teams and Create Team controls render,PARTIAL,BR-037
+/events/[eventId]/staff,CSE Organizer,Direct route,open and await settled data,no assignments and Grant First Duty control render,PARTIAL,BR-037
+/events/[eventId]/tasks,CSE Organizer,Direct route,open and await settled data,empty Kanban columns and add task controls render,PARTIAL,BR-037
+/events/[eventId]/budget,CSE Organizer,Direct route,open and await settled data,no budget envelope and Initialize Event Budget control render,PARTIAL,BR-038
+/events/[eventId]/expenses,CSE Organizer,Direct route,open and await settled data,no expense requests and request/record controls render,PARTIAL,BR-038
+/events/[eventId]/finance/ledger,CSE Organizer,Direct route,open and await settled data,no ledger transactions and Go to Expenses link render,PARTIAL,BR-038
+/events/[eventId]/proposal,CSE Organizer,Direct route,open and await settled data,proposal readiness and conflict sections render,PARTIAL,BR-038

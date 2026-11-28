@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "scenario-b-registration-checkin",
+  "scenario": "B",
+  "title": "Scenario B: Student Registration, Ticket Issuance & Volunteer QR Check-In",
+  "description": "Deterministic transcript of a student discovering Techfest 2027, answering registration questions, receiving an authenticated QR pass, and volunteer attendance validation.",
+  "turns": [
+    {
+      "id": "turn-1-search-events",
+      "description": "Student searches for robotics events; Agent returns matching published event cards",
+      "expectedRequest": {
+        "modelSlot": "FAST",
+        "userMessageContains": "robotics",
+        "allowedTools": ["events_search_published"]
+      },
+      "mockResponse": {
+        "text": "I found the Techfest 2027 Robotics Workshop open for registration on February 15, 2027.",
+        "toolCalls": [
+          {
+            "name": "events_search_published",
+            "arguments": {
+              "query": "robotics",
+              "status": "REGISTRATION_OPEN"
+            }
+          }
+        ],
+        "usage": {
+          "promptTokens": 140,
+          "completionTokens": 40,
+          "totalTokens": 180
+        },
+        "publicSummary": "Queried published events catalog for robotics workshops."
+      }
+    },
+    {
+      "id": "turn-2-register-student",
+      "description": "Student answers questions and submits registration; Agent creates registration record",
+      "expectedRequest": {
+        "modelSlot": "FAST",
+        "userMessageContains": "register me",
+        "allowedTools": ["registration_submit", "tickets_issue_pass"]
+      },
+      "mockResponse": {
+        "text": "Your registration is confirmed! Your digital ticket and QR pass are ready.",
+        "toolCalls": [
+          {
+            "name": "registration_submit",
+            "arguments": {
+              "eventId": "22222222-2222-2222-2222-222222222222",
+              "attendeeType": "STUDENT"
+            }
+          }
+        ],
+        "usage": {
+          "promptTokens": 210,
+          "completionTokens": 55,
+          "totalTokens": 265
+        },
+        "publicSummary": "Registered student participant and issued unique attendee ticket."
+      },
+      "pendingDomainDependency": "Prompt 43 AttendeeExperienceSpecialist tools"
+    }
+  ]
+}
+

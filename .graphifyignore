@@ -1,0 +1,52 @@
+# Credentials, secrets, and private configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.secret
+*.secrets
+*.credentials
+*.token
+credentials.json
+secrets.json
+tokens.json
+**/.secrets/
+**/secrets/
+**/credentials/
+
+# Database dumps and backups
+*.dump
+*.backup
+*.bak
+*.sql.gz
+pgdata/
+**/backups/
+
+# Dependencies and generated/build output
+node_modules/
+.git/
+.next/
+dist/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+**/generated/prisma/
+**/prisma/generated/
+**/.prisma/
+
+# Runtime and uploaded user data
+apps/api/.storage/
+**/uploads/
+**/runtime/
+tmp/
+temp/
+*.tmp
+*.log
+
+# Local Graphify artifacts
+graphify-out/

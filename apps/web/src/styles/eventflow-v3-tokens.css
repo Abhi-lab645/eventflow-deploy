@@ -1,0 +1,242 @@
+/* ==========================================================================
+   EventFlow V3 — Soft Modern Workspace Design Tokens
+   Authoritative Specification: DESIGN.md (Soft Modern Workspace)
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Primary Brand Tokens (Deep Teal) */
+  --ef-brand-primary: #176B63;
+  --ef-brand-hover: #12574F;
+  --ef-brand-active: #10483F;
+  --ef-brand-foreground: #FFFFFF;
+  --ef-brand-soft: #DCEEE5;
+
+  /* Primary Action Mapping */
+  --ef-primary: #176B63;
+  --ef-primary-text: #FFFFFF;
+  --ef-primary-hover: #12574F;
+  --ef-primary-active: #10483F;
+
+  /* Neutrals & Surfaces - Light (White & Cloud Dominant ~75-80%) */
+  --ef-bg: #F6F8F9;
+  --ef-surface: #FFFFFF;
+  --ef-surface-secondary: #F0F3F5;
+  --ef-surface-hover: #F2F5F5;
+  --ef-warm-cream: #FEF5F0;
+  --ef-warm-neutral: #F5EFE7;
+
+  /* Text & Foreground */
+  --ef-text: #202A35;
+  --ef-text-muted: #627080;
+  --ef-plum-text: #302038;
+
+  /* Borders & Controls */
+  --ef-border: #E2E7EB;
+  --ef-control-border: #788592;
+  --ef-focus: #176B63;
+
+  /* Sidebar Tokens - Light (White Sidebar) */
+  --ef-sidebar: #FFFFFF;
+  --ef-sidebar-active: #DCEEE5;
+  --ef-sidebar-active-text: #176B63;
+  --ef-sidebar-text: #202A35;
+  --ef-sidebar-muted: #627080;
+  --ef-sidebar-border: #E2E7EB;
+
+  /* Pastel Palette Tokens */
+  --ef-sage: #DCEEE5;
+  --ef-sage-fg: #245C4B;
+  --ef-lavender: #DCD4F8;
+  --ef-lavender-fg: #51447F;
+  --ef-blue: #DCE9FA;
+  --ef-blue-fg: #315A91;
+  --ef-peach: #FCE5D4;
+  --ef-peach-fg: #985023;
+
+  /* Rich Accents (Prompt 69 Addendum: Module Visual Identities & Refinement) */
+  --ef-plum: #71357B;
+  --ef-plum-fg: #FFFFFF;
+  --ef-plum-subtle: #F5EAF7;
+  --ef-plum-border: #D8B0DE;
+
+  --ef-aqua: #238A91;
+  --ef-aqua-surface: #95D0D4;
+  --ef-aqua-subtle: #E8F7F8;
+  --ef-aqua-border: #75C1C6;
+  --ef-aqua-fg: #14555A;
+
+  --ef-coral: #E05828;
+  --ef-coral-surface: #FE7E51;
+  --ef-coral-subtle: #FEEFEA;
+  --ef-coral-border: #FCAE93;
+  --ef-coral-fg: #9C3310;
+
+  --ef-golden: #9A680C;
+  --ef-golden-surface: #F4CE75;
+  --ef-golden-subtle: #FEF9EB;
+  --ef-golden-border: #E8BF5C;
+  --ef-golden-fg: #6B4704;
+
+  --ef-periwinkle: #4C52A3;
+  --ef-periwinkle-surface: #B6B9EB;
+  --ef-periwinkle-subtle: #F1F2FC;
+  --ef-periwinkle-border: #9EA2DE;
+  --ef-periwinkle-fg: #2E3378;
+
+  --ef-mint: #1B6E4A;
+  --ef-mint-surface: #A8DCC3;
+  --ef-mint-subtle: #EBF8F1;
+  --ef-mint-border: #89C7A8;
+  --ef-mint-fg: #114A31;
+
+  --ef-rose: #A13460;
+  --ef-rose-surface: #F2C3D5;
+  --ef-rose-subtle: #FDF1F5;
+  --ef-rose-border: #E39EB9;
+  --ef-rose-fg: #6E1B3E;
+
+  /* Functional Accents */
+  --ef-teal: #176B63;
+  --ef-accent: #176B63;
+  --ef-accent-text: #FFFFFF;
+  --ef-accent-soft: #DCEEE5;
+  --ef-accent-ink: #245C4B;
+
+  --ef-ai: #DCD4F8;
+  --ef-ai-soft: #EDE8FC;
+  --ef-ai-ink: #51447F;
+
+  --ef-orange: #FF8A3D;
+  --ef-orange-soft: #FCE5D4;
+  --ef-orange-ink: #985023;
+
+  /* Semantic Status Tokens */
+  --ef-draft: #4A5563;
+  --ef-draft-bg: #EDF0F2;
+
+  --ef-upcoming: #315A91;
+  --ef-upcoming-bg: #DCE9FA;
+
+  --ef-approved: #245C4B;
+  --ef-approved-bg: #DCEEE5;
+
+  --ef-confirmed: #245C4B;
+  --ef-confirmed-bg: #DCEEE5;
+
+  --ef-registration-open: #51447F;
+  --ef-registration-open-bg: #DCD4F8;
+
+  --ef-pending: #89520A;
+  --ef-pending-bg: #FFF1D6;
+
+  --ef-under-review: #89520A;
+  --ef-under-review-bg: #FFF1D6;
+
+  --ef-in-progress: #315A91;
+  --ef-in-progress-bg: #DCE9FA;
+
+  --ef-completed: #3B6250;
+  --ef-completed-bg: #E7EEEA;
+
+  --ef-cancelled: #A32936;
+  --ef-cancelled-bg: #FDE8E8;
+
+  --ef-rejected: #A32936;
+  --ef-rejected-bg: #FDE8E8;
+
+  --ef-postponed: #985023;
+  --ef-postponed-bg: #FCE5D4;
+
+  --ef-success: #245C4B;
+  --ef-success-bg: #DCEEE5;
+
+  --ef-warning: #89520A;
+  --ef-warning-bg: #FFF1D6;
+
+  --ef-danger: #A32936;
+  --ef-danger-bg: #FDE8E8;
+
+  --ef-info: #315A91;
+  --ef-info-bg: #DCE9FA;
+
+  --ef-overlay: rgb(32 42 53 / 0.42);
+
+  /* Typography */
+  --ef-font-heading: "Poppins", "Inter", system-ui, sans-serif;
+  --ef-font-body: "Inter", system-ui, sans-serif;
+  --ef-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --ef-text-xs: 0.75rem;
+  --ef-text-sm: 0.8125rem;
+  --ef-text-base: 0.875rem;
+  --ef-text-md: 1rem;
+  --ef-text-lg: 1.125rem;
+  --ef-text-xl: 1.375rem;
+  --ef-text-2xl: 1.75rem;
+  --ef-text-3xl: 2rem;
+
+  /* 4px Spacing Grid */
+  --ef-space-1: 4px;
+  --ef-space-2: 8px;
+  --ef-space-3: 12px;
+  --ef-space-4: 16px;
+  --ef-space-5: 20px;
+  --ef-space-6: 24px;
+  --ef-space-8: 32px;
+  --ef-space-10: 40px;
+  --ef-space-12: 48px;
+
+  /* Border Radii */
+  --ef-radius-xs: 6px;
+  --ef-radius-input: 10px;
+  --ef-radius-button: 12px;
+  --ef-radius-card: 18px;
+  --ef-radius-featured: 24px;
+  --ef-radius-pill: 999px;
+
+  /* Layout Geometry */
+  --ef-sidebar-width: 248px;
+  --ef-sidebar-compact-width: 72px;
+  --ef-header-height: 72px;
+  --ef-page-padding: 32px;
+  --ef-gap: 24px;
+  --ef-control-height: 44px;
+  --ef-copilot-width: 376px;
+
+  /* Shadows */
+  --ef-shadow-sm: 0 2px 8px rgba(32, 42, 53, 0.04);
+  --ef-shadow-card: 0 2px 8px rgba(32, 42, 53, 0.04);
+  --ef-shadow-raised: 0 8px 24px rgba(32, 42, 53, 0.06);
+  --ef-shadow-popover: 0 12px 36px rgba(32, 42, 53, 0.10);
+
+  /* Transitions */
+  --ef-motion-fast: 120ms;
+  --ef-motion-normal: 180ms;
+  --ef-motion-panel: 240ms;
+  --ef-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Compatibility Semantic Aliases for Participant & Check-In Workspaces (LIFECYCLE-BUG-010) */
+  --color-accent-teal: var(--ef-primary);
+  --color-accent-teal-hover: var(--ef-primary-hover);
+  --color-accent-sage: var(--ef-sage);
+  --color-border-subtle: var(--ef-border);
+  --color-surface-cloud: var(--ef-bg);
+  --color-surface-white: var(--ef-surface);
+  --color-text-primary: var(--ef-text);
+  --color-text-secondary: var(--ef-text-muted);
+  --color-text-muted: var(--ef-text-muted);
+}
+
+@media (max-width: 1023px) {
+  :root { --ef-page-padding: 24px; --ef-gap: 16px; }
+}
+
+@media (max-width: 767px) {
+  :root { --ef-page-padding: 16px; --ef-gap: 12px; --ef-header-height: 60px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ef-motion-fast: 0ms; --ef-motion-normal: 0ms; --ef-motion-panel: 0ms; }
+}

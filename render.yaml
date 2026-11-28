@@ -1,0 +1,54 @@
+services:
+  - type: web
+    name: eventflow-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "4000"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: AI_ENABLED
+        value: "false"
+      - key: EVENTFLOW_DB_RLS_ROLE
+        value: eventflow_app
+      - key: EVENTFLOW_STORAGE_PATH
+        value: /app/apps/api/.storage
+      - key: AUTH_ALLOW_PUBLIC_REGISTRATION
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: WEB_APP_URL
+        sync: false
+      - key: API_BASE_URL
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_ID
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_OAUTH_REDIRECT_URI
+        sync: false
+      - key: GOOGLE_OAUTH_ALLOWED_HOSTED_DOMAINS
+        value: ""
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EVENTFLOW_EMAIL_FROM
+        sync: false
+      - key: FILE_SIGNING_SECRET
+        sync: false
+      - key: EVENTFLOW_QR_SECRET
+        sync: false

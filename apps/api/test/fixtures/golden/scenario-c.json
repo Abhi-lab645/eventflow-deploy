@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "scenario-c-live-incident",
+  "scenario": "C",
+  "title": "Scenario C: Live Event Incident Response, Venue Reallocation & Authorized Broadcast",
+  "description": "Deterministic transcript of a volunteer reporting a projector failure, agent assessing backup rooms, and organizer confirming an attendee broadcast.",
+  "turns": [
+    {
+      "id": "turn-1-report-incident",
+      "description": "Volunteer reports equipment failure; Agent logs incident record",
+      "expectedRequest": {
+        "modelSlot": "FAST",
+        "userMessageContains": "projector is broken",
+        "allowedTools": ["incidents_create_ticket", "venues_check_availability"]
+      },
+      "mockResponse": {
+        "text": "Incident logged: Projector failure in Seminar Hall 1. Searching for adjacent vacant seminar halls with working AV equipment.",
+        "toolCalls": [
+          {
+            "name": "incidents_create_ticket",
+            "arguments": {
+              "eventId": "33333333-3333-3333-3333-333333333333",
+              "severity": "HIGH",
+              "category": "AUDIO_VISUAL",
+              "description": "Projector power unit failure in Seminar Hall 1"
+            }
+          }
+        ],
+        "usage": {
+          "promptTokens": 200,
+          "completionTokens": 70,
+          "totalTokens": 270
+        },
+        "publicSummary": "Logged high-severity AV incident ticket and evaluated backup rooms."
+      }
+    },
+    {
+      "id": "turn-2-relocate-and-broadcast",
+      "description": "Agent proposes relocation to Seminar Hall 2 and prepares Tier 3 broadcast confirmation",
+      "expectedRequest": {
+        "modelSlot": "REASONING",
+        "userMessageContains": "relocate",
+        "allowedTools": ["venues_relocate_session", "broadcast_notify_attendees"]
+      },
+      "mockResponse": {
+        "text": "Seminar Hall 2 is vacant and ready. Moving attendees requires confirmation before the emergency push broadcast is sent.",
+        "toolCalls": [
+          {
+            "name": "broadcast_notify_attendees",
+            "arguments": {
+              "eventId": "33333333-3333-3333-3333-333333333333",
+              "message": "Session relocated to Seminar Hall 2 due to AV maintenance. Please proceed across the corridor.",
+              "channel": "URGENT_IN_APP"
+            }
+          }
+        ],
+        "usage": {
+          "promptTokens": 380,
+          "completionTokens": 95,
+          "totalTokens": 475
+        },
+        "publicSummary": "Prepared venue relocation proposal and queued emergency broadcast."
+      },
+      "pendingDomainDependency": "Prompt 43 CommunicationsSpecialist & VenueLogisticsSpecialist tools"
+    }
+  ]
+}
+

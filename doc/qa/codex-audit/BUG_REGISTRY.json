@@ -1,0 +1,307 @@
+[
+  {
+    "id": "EF-BUG-001",
+    "title": "Legacy AI-first login copy",
+    "severity": "P3",
+    "category": "DOCUMENTATION",
+    "module": "Authentication",
+    "route": "/login",
+    "persona": "Anonymous",
+    "discoveredAt": "prior report",
+    "auditedGitSha": "f0bdd3e1caae44a75f91bd0f87b312b9452c24ab",
+    "status": "NOT_REPRODUCIBLE",
+    "rootCauseConfidence": "high for current working tree only",
+    "evidencePaths": [
+      "evidence/BROWSER_OBSERVATIONS.md#br-008"
+    ],
+    "reportPath": null,
+    "fixPromptPath": null,
+    "dependencies": [],
+    "lastVerifiedAt": "2026-11-26"
+  },
+  {
+    "id": "EF-BUG-002",
+    "title": "Onboarding offers no self-service university access request",
+    "severity": "P1",
+    "category": "NAVIGATION",
+    "module": "Onboarding",
+    "route": "/onboarding",
+    "persona": "New Google user without membership",
+    "discoveredAt": "prior report",
+    "auditedGitSha": "f0bdd3e1caae44a75f91bd0f87b312b9452c24ab",
+    "status": "BLOCKED",
+    "rootCauseConfidence": "source evidence supports missing action; browser persona unavailable",
+    "evidencePaths": [
+      "apps/web/src/app/onboarding/page.tsx:213"
+    ],
+    "reportPath": null,
+    "fixPromptPath": null,
+    "dependencies": [
+      "synthetic no-membership account or Google sign-in handoff"
+    ],
+    "lastVerifiedAt": "2026-11-26"
+  },
+  {
+    "id": "EF-BUG-003",
+    "title": "Mobile sidebar button opens an invisible drawer",
+    "severity": "P1",
+    "category": "NAVIGATION",
+    "module": "Global shell",
+    "route": "/dashboard and /events/[eventId]",
+    "persona": "Student Participant",
+    "discoveredAt": "2026-11-26",
+    "auditedGitSha": "f0bdd3e1caae44a75f91bd0f87b312b9452c24ab",
+    "status": "OPEN",
+    "rootCauseConfidence": "confirmed",
+    "evidencePaths": [
+      "evidence/BROWSER_OBSERVATIONS.md#br-003",
+      "apps/web/src/components/layout/AppSidebar.tsx:87",
+      "apps/web/src/components/layout/AppShell.tsx:36",
+      "evidence/BROWSER_OBSERVATIONS.md#br-025"
+    ],
+    "reportPath": "defects/EF-BUG-003.md",
+    "fixPromptPath": "antigravity-prompts/EF-BUG-003_FIX_PROMPT.md",
+    "dependencies": [],
+    "lastVerifiedAt": "2026-11-27"
+  },
+  {
+    "id": "EF-BUG-004",
+    "title": "AI Copilot remains in conventional website navigation",
+    "severity": "P2",
+    "category": "NAVIGATION",
+    "module": "Global shell and event workspace",
+    "route": "/dashboard and /events/[eventId]",
+    "persona": "Student Participant",
+    "discoveredAt": "2026-11-26",
+    "auditedGitSha": "f0bdd3e1caae44a75f91bd0f87b312b9452c24ab",
+    "status": "OPEN",
+    "rootCauseConfidence": "confirmed",
+    "evidencePaths": [
+      "evidence/BROWSER_OBSERVATIONS.md#br-002",
+      "evidence/BROWSER_OBSERVATIONS.md#br-004",
+      "apps/web/src/components/layout/AppHeader.tsx:249",
+      "apps/web/src/components/events/EventWorkspaceHeader.tsx:286",
+      "apps/web/src/app/events/[eventId]/page.tsx:774",
+      "evidence/BROWSER_OBSERVATIONS.md#br-025",
+      "evidence/BROWSER_OBSERVATIONS.md#br-029"
+    ],
+    "reportPath": "defects/EF-BUG-004.md",
+    "fixPromptPath": "antigravity-prompts/EF-BUG-004_FIX_PROMPT.md",
+    "dependencies": [],
+    "lastVerifiedAt": "2026-11-27"
+  },
+  {
+    "id": "EF-BUG-005",
+    "title": "Student View Pass link opens event workspace",
+    "severity": "P1",
+    "category": "NAVIGATION",
+    "module": "Student dashboard and tickets",
+    "route": "/dashboard",
+    "persona": "Student Participant",
+    "discoveredAt": "2026-11-26",
+    "auditedGitSha": "f0bdd3e1caae44a75f91bd0f87b312b9452c24ab",
+    "status": "OPEN",
+    "rootCauseConfidence": "confirmed",
+    "evidencePaths": [
+      "evidence/BROWSER_OBSERVATIONS.md#br-001",
+      "apps/web/src/app/dashboard/page.tsx:322",
+      "evidence/BROWSER_OBSERVATIONS.md#br-022",
+      "evidence/BROWSER_OBSERVATIONS.md#br-025"
+    ],
+    "reportPath": "defects/EF-BUG-005.md",
+    "fixPromptPath": "antigravity-prompts/EF-BUG-005_FIX_PROMPT.md",
+    "dependencies": [],
+    "lastVerifiedAt": "2026-11-27"
+  },
+  {
+    "id": "EF-BUG-006",
+    "title": "Student event cards present organizer Manage Event action",
+    "severity": "P2",
+    "category": "UX",
+    "module": "Shared event card",
+    "route": "/dashboard",
+    "persona": "Student Participant",
+    "discoveredAt": "2026-11-26",
+    "auditedGitSha": "f0bdd3e1caae44a75f91bd0f87b312b9452c24ab",
+    "status": "OPEN",
+    "rootCauseConfidence": "confirmed",
+    "evidencePaths": [
+      "evidence/BROWSER_OBSERVATIONS.md#br-001",
+      "apps/web/src/components/ui/EventCard.tsx:155",
+      "evidence/BROWSER_OBSERVATIONS.md#br-025"
+    ],
+    "reportPath": "defects/EF-BUG-006.md",
+    "fixPromptPath": "antigravity-prompts/EF-BUG-006_FIX_PROMPT.md",
+    "dependencies": [],
+    "lastVerifiedAt": "2026-11-27"
+  },
+  {
+    "id": "EF-BUG-007",
+    "title": "Settlement draft and review lack role authorization",
+    "severity": "P1",
+    "category": "SECURITY",
+    "module": "Post-event finance",
+    "route": "/post-event and /events/[eventId]/finance/reconciliation",
+    "persona": "Student Participant",
+    "discoveredAt": "2026-11-26",
+    "auditedGitSha": "f0bdd3e1caae44a75f91bd0f87b312b9452c24ab",
+    "status": "OPEN",
+    "rootCauseConfidence": "original source gap confirmed; current uncommitted UI denies Student; isolated server checks pending",
+    "evidencePaths": [
+      "evidence/BROWSER_OBSERVATIONS.md#br-013",
+      "evidence/BROWSER_OBSERVATIONS.md#br-014",
+      "apps/api/src/modules/12-post-event/post-event.routes.ts:670",
+      "apps/api/src/modules/12-post-event/event-settlement.service.ts:76",
+      "evidence/BROWSER_OBSERVATIONS.md#br-023",
+      "evidence/BROWSER_OBSERVATIONS.md#br-030"
+    ],
+    "reportPath": "defects/EF-BUG-007.md",
+    "fixPromptPath": "antigravity-prompts/EF-BUG-007_FIX_PROMPT.md",
+    "dependencies": [
+      "isolated fixture for negative mutation verification"
+    ],
+    "lastVerifiedAt": "2026-11-27"
+  },
+  {
+    "id": "EF-BUG-008",
+    "title": "QR pass overlay lacks dialog keyboard behavior",
+    "severity": "P2",
+    "category": "ACCESSIBILITY",
+    "module": "My Tickets",
+    "route": "/my-tickets",
+    "persona": "Student Participant",
+    "discoveredAt": "2026-11-26",
+    "auditedGitSha": "f0bdd3e1caae44a75f91bd0f87b312b9452c24ab",
+    "status": "OPEN",
+    "rootCauseConfidence": "confirmed",
+    "evidencePaths": [
+      "evidence/BROWSER_OBSERVATIONS.md#br-015",
+      "apps/web/src/components/tickets/TicketQrModal.tsx:17"
+    ],
+    "reportPath": "defects/EF-BUG-008.md",
+    "fixPromptPath": "antigravity-prompts/EF-BUG-008_FIX_PROMPT.md",
+    "dependencies": [],
+    "lastVerifiedAt": "2026-11-26"
+  },
+  {
+    "id": "EF-BUG-009",
+    "title": "Persona-blind navigation and student approval inbox exposure",
+    "severity": "P1",
+    "category": "SECURITY",
+    "module": "Global navigation and Governance",
+    "route": "/dashboard, /approvals, /events/[eventId]",
+    "persona": "All seven demo personas; Student negative case",
+    "discoveredAt": "2026-11-26",
+    "auditedGitSha": "f0bdd3e1caae44a75f91bd0f87b312b9452c24ab",
+    "status": "OPEN",
+    "rootCauseConfidence": "original browser/source exposure confirmed; current uncommitted Student UI denies; server checks pending",
+    "evidencePaths": [
+      "evidence/BROWSER_OBSERVATIONS.md#br-019",
+      "evidence/BROWSER_OBSERVATIONS.md#br-020",
+      "apps/web/src/components/layout/AppSidebar.tsx:45",
+      "apps/api/src/modules/04-governance/governance.service.ts:1798",
+      "evidence/BROWSER_OBSERVATIONS.md#br-024",
+      "evidence/BROWSER_OBSERVATIONS.md#br-025",
+      "evidence/BROWSER_OBSERVATIONS.md#br-031"
+    ],
+    "reportPath": "defects/EF-BUG-009.md",
+    "fixPromptPath": "antigravity-prompts/EF-BUG-009_FIX_PROMPT.md",
+    "dependencies": [
+      "coordinate with uncommitted EF-BUG-007 settlement work"
+    ],
+    "lastVerifiedAt": "2026-11-27"
+  },
+  {
+    "id": "EF-BUG-010",
+    "title": "Session filters omit legacy untyped sessions",
+    "severity": "P2",
+    "category": "FUNCTIONAL",
+    "module": "Event sessions",
+    "route": "/events/[eventId]/sessions",
+    "persona": "Student Participant",
+    "discoveredAt": "2026-11-27",
+    "auditedGitSha": "f0bdd3e1caae44a75f91bd0f87b312b9452c24ab",
+    "status": "OPEN",
+    "rootCauseConfidence": "browser/source confirmed filter option mismatch",
+    "evidencePaths": [
+      "evidence/BROWSER_OBSERVATIONS.md#br-027",
+      "apps/web/src/app/events/[eventId]/sessions/page.tsx:94"
+    ],
+    "reportPath": "defects/EF-BUG-010.md",
+    "fixPromptPath": "antigravity-prompts/EF-BUG-010_FIX_PROMPT.md",
+    "dependencies": [],
+    "lastVerifiedAt": "2026-11-27"
+  },
+  {
+    "id": "EF-BUG-011",
+    "title": "Participant sees feedback builder; feedback management lacks event scope",
+    "severity": "P1",
+    "category": "SECURITY",
+    "module": "Event feedback",
+    "route": "/events/[eventId]/feedback",
+    "persona": "Student Participant and unrelated Organizer negative cases",
+    "discoveredAt": "2026-11-27",
+    "auditedGitSha": "f0bdd3e1caae44a75f91bd0f87b312b9452c24ab",
+    "status": "OPEN",
+    "rootCauseConfidence": "Student UI confirmed; event-scope absence source confirmed; live mutation untested",
+    "evidencePaths": [
+      "evidence/BROWSER_OBSERVATIONS.md#br-028",
+      "apps/web/src/app/events/[eventId]/feedback/page.tsx:305",
+      "apps/api/src/modules/12-post-event/feedback.service.ts:29"
+    ],
+    "reportPath": "defects/EF-BUG-011.md",
+    "fixPromptPath": "antigravity-prompts/EF-BUG-011_FIX_PROMPT.md",
+    "dependencies": [
+      "isolated fixture for event-scope mutation checks"
+    ],
+    "lastVerifiedAt": "2026-11-27"
+  },
+  {
+    "id": "EF-BUG-012",
+    "title": "Organizer post-event overview ignores event scope",
+    "severity": "P1",
+    "category": "SECURITY",
+    "module": "Post-event command center",
+    "route": "/post-event and GET /api/post-event/overview",
+    "persona": "CSE Organizer",
+    "discoveredAt": "2026-11-27",
+    "auditedGitSha": "f0bdd3e1caae44a75f91bd0f87b312b9452c24ab",
+    "status": "OPEN",
+    "rootCauseConfidence": "browser shows institution-wide list; source confirms tenant-only query",
+    "evidencePaths": [
+      "evidence/BROWSER_OBSERVATIONS.md#br-029",
+      "evidence/BROWSER_OBSERVATIONS.md#br-030",
+      "apps/api/src/modules/12-post-event/post-event.routes.ts:916"
+    ],
+    "reportPath": "defects/EF-BUG-012.md",
+    "fixPromptPath": "antigravity-prompts/EF-BUG-012_FIX_PROMPT.md",
+    "dependencies": [
+      "coordinate with concurrent EF-BUG-007 and EF-BUG-009 implementation"
+    ],
+    "lastVerifiedAt": "2026-11-27"
+  },
+  {
+    "id": "EF-BUG-013",
+    "title": "Empty readiness plan displays 100% and Ready for Operations",
+    "severity": "P2",
+    "category": "BUSINESS_LOGIC",
+    "module": "Readiness and Live Operations",
+    "route": "/events/[eventId]/readiness and /live-ops",
+    "persona": "CSE Organizer",
+    "discoveredAt": "2026-11-27",
+    "auditedGitSha": "f0bdd3e1caae44a75f91bd0f87b312b9452c24ab",
+    "status": "OPEN",
+    "rootCauseConfidence": "browser and domain-service rule confirmed",
+    "evidencePaths": [
+      "evidence/BROWSER_OBSERVATIONS.md#br-035",
+      "evidence/BROWSER_OBSERVATIONS.md#br-036",
+      "apps/api/src/modules/10-liveops/readiness.service.ts:505"
+    ],
+    "reportPath": "defects/EF-BUG-013.md",
+    "fixPromptPath": "antigravity-prompts/EF-BUG-013_FIX_PROMPT.md",
+    "dependencies": [
+      "deterministic product policy for checklist-free readiness"
+    ],
+    "lastVerifiedAt": "2026-11-27"
+  }
+]

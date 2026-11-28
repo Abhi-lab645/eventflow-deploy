@@ -1,0 +1,106 @@
+/* ==========================================================================
+   EventFlow Design Tokens (DESIGN.md specification)
+   ========================================================================== */
+
+:root {
+  /* Anchor Brand Foundations */
+  --anchor-ink: #080D10;
+  --anchor-electric: #0000EE;
+  --anchor-mist: #EDF0F3;
+  --anchor-white: #FFFFFF;
+  --anchor-orange: #FF7A00;
+  --anchor-danger: #E7000E;
+
+  /* Semantic Surfaces & Backgrounds - Light */
+  --bg-canvas: #F6F8F9;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F0F3F5;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F2F5F5;
+  --bg-mist: #F0F3F5;
+
+  /* Typography & Foreground - Light */
+  --text-primary: #202A35;
+  --text-secondary: #627080;
+  --text-muted: #627080;
+  --text-inverse: #FFFFFF;
+
+  /* Borders & Dividers - Light */
+  --border-subtle: #E2E7EB;
+  --border-strong: #788592;
+  --border-focus: #176B63;
+
+  /* Brand Semantic Colors - Light */
+  --brand-primary: #176B63;
+  --brand-primary-hover: #12574F;
+  --brand-primary-fg: #FFFFFF;
+  --brand-accent: #FF8A3D;
+  --brand-accent-hover: #E66E00;
+  --brand-accent-fg: #FFFFFF;
+
+  /* Status Colors - Light */
+  --status-danger: #E7000E;
+  --status-danger-subtle: #FEE2E2;
+  --status-danger-text: #991B1B;
+
+  --status-warning: #FF7A00;
+  --status-warning-subtle: #FEF3C7;
+  --status-warning-text: #92400E;
+
+  --status-success: #00873D;
+  --status-success-subtle: #DCFCE7;
+  --status-success-text: #166534;
+
+  --status-info: #0000EE;
+  --status-info-subtle: #E0E7FF;
+  --status-info-text: #1E40AF;
+
+  /* Chat Conversation Surfaces (Prompt continuity) */
+  --chat-user-bg: #0000EE;
+  --chat-user-fg: #FFFFFF;
+  --chat-assistant-bg: #EDF0F3;
+  --chat-assistant-fg: #080D10;
+  --chat-card-bg: #FFFFFF;
+  --chat-card-border: rgba(8, 13, 16, 0.12);
+
+  /* Spacing Scale (4px Base Grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radii Scale */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Elevation & Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(8, 13, 16, 0.05);
+  --shadow-md: 0 4px 8px -2px rgba(8, 13, 16, 0.08), 0 2px 4px -2px rgba(8, 13, 16, 0.04);
+  --shadow-lg: 0 12px 24px -4px rgba(8, 13, 16, 0.12), 0 4px 8px -2px rgba(8, 13, 16, 0.04);
+  --shadow-card: 0 16px 32px -8px rgba(8, 13, 16, 0.08);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

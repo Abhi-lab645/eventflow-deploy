@@ -1,0 +1,3882 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// =============================================================
+// MODULE 01: UNIVERSITY, IDENTITY & WEB SESSION MANAGEMENT
+// =============================================================
+
+enum UniversityStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum CommonStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum AccountStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  ON_LEAVE
+  ALUMNI
+  SUSPENDED
+  TERMINATED
+}
+
+enum CalendarEventType {
+  HOLIDAY
+  EXAM
+  ACADEMIC_DEADLINE
+  REGISTRATION_PERIOD
+  SEMESTER_BREAK
+  OTHER
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+enum RoleAccessStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum VerificationPurpose {
+  EMAIL_VERIFY
+  LOGIN_OTP
+  PASSWORD_RESET
+  CHANNEL_LINK
+}
+
+enum InstitutionApplicationStatus {
+  SUBMITTED
+  NEEDS_INFORMATION
+  VERIFIED
+  REJECTED
+  PROVISIONED
+}
+
+enum AuthProvider {
+  GOOGLE
+}
+
+enum OAuthTransactionPurpose {
+  LOGIN
+  SIGNUP
+  LINK
+}
+
+enum OAuthTransactionStatus {
+  PENDING
+  CONSUMED
+  LINK_REQUIRED
+  EXPIRED
+}
+
+model University {
+  id        String           @id @default(uuid()) @db.Uuid
+  name      String           @db.VarChar(255)
+  slug      String           @unique @db.VarChar(100)
+  code      String           @unique @db.VarChar(50)
+  logoUrl   String?          @map("logo_url") @db.Text
+  website   String?          @db.VarChar(255)
+  address   String?          @db.Text
+  timezone  String           @default("Asia/Kolkata") @db.VarChar(50)
+  currency  String           @default("INR") @db.VarChar(10)
+  status    UniversityStatus @default(ACTIVE)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+  deletedAt DateTime?        @map("deleted_at")
+
+  // Module 01 relations
+  campuses          Campus[]
+  departments       Department[]
+  academicTerms     AcademicTerm[]
+  academicCalendars AcademicCalendar[]
+  calendarEvents    AcademicCalendarEvent[]
+  memberships       UniversityMembership[]
+  invitations       UserInvitation[]
+  roleAccessRequests RoleAccessRequest[]
+  originatingApplication InstitutionApplication? @relation("ProvisionedInstitution")
+  publicProfile InstitutionPublicProfile?
+
+  // Module 02 relations
+  roles      Role[]
+  clubs      Club[]
+  committees Committee[]
+
+  // Module 03 relations
+  eventCategories    EventCategory[]
+  events             Event[]
+  eventProposals     EventProposal[]
+  eventScheduleItems EventScheduleItem[]
+  eventSessions      EventSession[]
+  eventDependencies  EventDependency[]
+  eventDocuments     EventDocument[]
+  eventTags          EventTag[]
+
+  // Module 04 relations
+  approvalPolicies    ApprovalPolicy[]
+  approvalSubjects    ApprovalSubject[]
+  approvalRequests    ApprovalRequest[]
+  approvalDelegations ApprovalDelegation[]
+
+  // Module 05 relations
+  teams            Team[]
+  tasks            Task[]
+  staffAssignments EventStaffAssignment[]
+
+  // Module 06 relations
+  budgets               Budget[]
+  expenseRequests       ExpenseRequest[]
+  expenses              Expense[]
+  sponsors              Sponsor[]
+  sponsorshipPackages   SponsorshipPackage[]
+  sponsorships          Sponsorship[]
+  financialTransactions FinancialTransaction[]
+
+  // Module 07 relations
+  venues             Venue[]
+  venueBookings      VenueBooking[]
+  resourceCategories ResourceCategory[]
+  resources          Resource[]
+  resourceBookings   ResourceBooking[]
+
+  // Module 08 relations
+  registrationForms  RegistrationForm[]
+  registrations      Registration[]
+  waitlistEntries    WaitlistEntry[]
+  attendanceRecords  AttendanceRecord[]
+  registrationGroups RegistrationGroup[]
+
+  // Module 09 relations
+  announcements    Announcement[]
+  messageTemplates MessageTemplate[]
+
+  // Module 10 relations
+  readinessChecklists EventReadinessChecklist[]
+  incidents           Incident[]
+  eventStatusUpdates  EventStatusUpdate[]
+
+  // Module 11 relations
+  judgingRubrics   JudgingRubric[]
+  judgeAssignments JudgeAssignment[]
+  submissions      Submission[]
+  results          Result[]
+
+  // Module 12 relations
+  certificateTemplates CertificateTemplate[]
+  certificates         Certificate[]
+  feedbackForms        FeedbackForm[]
+  eventReports         EventReport[]
+  eventMetrics         EventMetric[]
+  eventSettlements     EventSettlement[]
+
+  // Module 13 relations
+  conversations       Conversation[]
+  agentRuns           AgentRun[]
+  toolExecutions      ToolExecution[]
+  agentConfirmations  AgentConfirmation[]
+  agentMemories       AgentMemory[]
+  workflowDefinitions WorkflowDefinition[]
+  workflowInstances   WorkflowInstance[]
+  automations         Automation[]
+  aiQuota             TenantAiQuota?
+
+  // Module 14 relations
+  files             File[]
+  auditLogs         AuditLog[]
+  statusHistories   EntityStatusHistory[]
+  outboxEvents      OutboxEvent[]
+  channelIdentities ChannelIdentity[]
+
+  @@map("universities")
+}
+
+model Campus {
+  id           String       @id @default(uuid()) @db.Uuid
+  universityId String       @map("university_id") @db.Uuid
+  name         String       @db.VarChar(255)
+  code         String       @db.VarChar(50)
+  address      String?      @db.Text
+  city         String?      @db.VarChar(100)
+  state        String?      @db.VarChar(100)
+  country      String?      @default("India") @db.VarChar(100)
+  timezone     String       @default("Asia/Kolkata") @db.VarChar(50)
+  status       CommonStatus @default(ACTIVE)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  deletedAt    DateTime?    @map("deleted_at")
+
+  university  University             @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  departments Department[]
+  memberships UniversityMembership[]
+  clubs       Club[]
+  events      Event[]
+  venues      Venue[]
+  resources   Resource[]
+
+  @@unique([universityId, code])
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@map("campuses")
+}
+
+model Department {
+  id           String       @id @default(uuid()) @db.Uuid
+  universityId String       @map("university_id") @db.Uuid
+  campusId     String?      @map("campus_id") @db.Uuid
+  name         String       @db.VarChar(255)
+  code         String       @db.VarChar(50)
+  description  String?      @db.Text
+  status       CommonStatus @default(ACTIVE)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  deletedAt    DateTime?    @map("deleted_at")
+
+  university  University             @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  campus      Campus?                @relation(fields: [universityId, campusId], references: [universityId, id], onDelete: SetNull)
+  memberships UniversityMembership[]
+  clubs       Club[]
+  events      Event[]
+
+  @@unique([universityId, code])
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([campusId])
+  @@map("departments")
+}
+
+model AcademicTerm {
+  id           String       @id @default(uuid()) @db.Uuid
+  universityId String       @map("university_id") @db.Uuid
+  name         String       @db.VarChar(100)
+  code         String       @db.VarChar(50)
+  startDate    DateTime     @map("start_date") @db.Date
+  endDate      DateTime     @map("end_date") @db.Date
+  isCurrent    Boolean      @default(false) @map("is_current")
+  status       CommonStatus @default(ACTIVE)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  university        University         @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  academicCalendars AcademicCalendar[]
+
+  @@unique([universityId, code])
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@map("academic_terms")
+}
+
+model AcademicCalendar {
+  id             String       @id @default(uuid()) @db.Uuid
+  universityId   String       @map("university_id") @db.Uuid
+  academicTermId String       @map("academic_term_id") @db.Uuid
+  name           String       @db.VarChar(255)
+  version        Int          @default(1)
+  status         CommonStatus @default(ACTIVE)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  university   University              @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  academicTerm AcademicTerm            @relation(fields: [universityId, academicTermId], references: [universityId, id], onDelete: Cascade)
+  events       AcademicCalendarEvent[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([academicTermId])
+  @@map("academic_calendars")
+}
+
+model AcademicCalendarEvent {
+  id                 String            @id @default(uuid()) @db.Uuid
+  universityId       String            @map("university_id") @db.Uuid
+  academicCalendarId String            @map("academic_calendar_id") @db.Uuid
+  title              String            @db.VarChar(255)
+  description        String?           @db.Text
+  eventType          CalendarEventType @default(HOLIDAY) @map("event_type")
+  startDate          DateTime          @map("start_date")
+  endDate            DateTime          @map("end_date")
+  affectsClasses     Boolean           @default(false) @map("affects_classes")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+
+  university       University       @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  academicCalendar AcademicCalendar @relation(fields: [universityId, academicCalendarId], references: [universityId, id], onDelete: Cascade)
+
+  @@index([universityId])
+  @@index([academicCalendarId])
+  @@map("academic_calendar_events")
+}
+
+model User {
+  id            String        @id @default(uuid()) @db.Uuid
+  email         String        @unique @db.VarChar(255)
+  phone         String?       @unique @db.VarChar(20)
+  passwordHash  String?       @map("password_hash") @db.Text
+  fullName      String        @map("full_name") @db.VarChar(255)
+  avatarUrl     String?       @map("avatar_url") @db.Text
+  accountStatus AccountStatus @default(ACTIVE) @map("account_status")
+  emailVerifiedAt DateTime? @map("email_verified_at")
+  isSuperadmin  Boolean       @default(false) @map("is_superadmin")
+  lastLoginAt   DateTime?     @map("last_login_at")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+  deletedAt     DateTime?     @map("deleted_at")
+
+  profile                UserProfile?
+  sessions               UserSession[]
+  verificationTokens     VerificationToken[]
+  externalAuthIdentities ExternalAuthIdentity[]
+  oauthTransactions      OAuthTransaction[]
+  channelIdentities      ChannelIdentity[]
+  memberships            UniversityMembership[]
+  roleAccessRequests     RoleAccessRequest[]
+  institutionApplications InstitutionApplication[] @relation("InstitutionApplicant")
+  institutionReviews InstitutionApplication[] @relation("InstitutionReviewer")
+  institutionReviewEntries InstitutionApplicationReview[]
+  institutionApplicationDraft InstitutionApplicationDraft?
+
+  // Module 08 relations
+  registrations   Registration[]
+  waitlistEntries WaitlistEntry[]
+  attendances     AttendanceRecord[]
+
+  // Module 09 relations
+  deliveries              AnnouncementDelivery[]
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
+
+  // Module 12 relations
+  certificates      Certificate[]
+  feedbackResponses FeedbackResponse[]
+
+  // Module 13 relations
+  conversationParticipants ConversationParticipant[]
+  messagesSent             Message[]
+  agentRunsTriggered       AgentRun[]                @relation("AgentRunActorUser")
+
+  // Module 14 relations
+  auditLogs        AuditLog[]
+  idempotencyKeys  IdempotencyKey[]
+  filesUploaded    File[]            @relation("FileUploader")
+  fileAccessGrants FileAccessGrant[]
+
+  @@map("users")
+}
+
+model UserSession {
+  id                 String    @id @default(uuid()) @db.Uuid
+  userId             String    @map("user_id") @db.Uuid
+  sessionTokenHash   String    @unique @map("session_token_hash") @db.VarChar(255)
+  activeMembershipId String?   @map("active_membership_id") @db.Uuid
+  ipAddress          String?   @map("ip_address") @db.VarChar(50)
+  userAgent          String?   @map("user_agent") @db.VarChar(500)
+  expiresAt          DateTime  @map("expires_at")
+  revokedAt          DateTime? @map("revoked_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  user             User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeMembership UniversityMembership? @relation("SessionActiveMembership", fields: [activeMembershipId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+model VerificationToken {
+  id        String              @id @default(uuid()) @db.Uuid
+  userId    String?             @map("user_id") @db.Uuid
+  email     String              @db.VarChar(255)
+  codeHash  String              @unique @map("code_hash") @db.VarChar(255)
+  purpose   VerificationPurpose @default(LOGIN_OTP)
+  expiresAt DateTime            @map("expires_at")
+  usedAt    DateTime?           @map("used_at")
+  createdAt DateTime            @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email, purpose])
+  @@index([userId])
+  @@map("verification_tokens")
+}
+
+model ExternalAuthIdentity {
+  id              String       @id @default(uuid()) @db.Uuid
+  userId          String       @map("user_id") @db.Uuid
+  provider        AuthProvider
+  providerSubject String       @map("provider_subject") @db.VarChar(255)
+  providerEmail   String?      @map("provider_email") @db.VarChar(255)
+  hostedDomain    String?      @map("hosted_domain") @db.VarChar(255)
+  emailVerified   Boolean      @default(false) @map("email_verified")
+  linkedAt        DateTime     @default(now()) @map("linked_at")
+  lastUsedAt      DateTime?    @map("last_used_at")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerSubject])
+  @@unique([userId, provider])
+  @@index([userId])
+  @@index([providerEmail])
+  @@map("external_auth_identities")
+}
+
+model OAuthTransaction {
+  id                   String                  @id @default(uuid()) @db.Uuid
+  provider             AuthProvider
+  purpose              OAuthTransactionPurpose @default(LOGIN)
+  status               OAuthTransactionStatus  @default(PENDING)
+  stateHash            String                  @unique @map("state_hash") @db.VarChar(128)
+  nonce                String                  @db.VarChar(128)
+  codeVerifier         String                  @map("code_verifier") @db.VarChar(255)
+  browserBindingHash   String?                 @map("browser_binding_hash") @db.VarChar(128)
+  returnTo             String                  @default("/dashboard") @map("return_to") @db.VarChar(500)
+  initiatingUserId     String?                 @map("initiating_user_id") @db.Uuid
+  pendingSubject       String?                 @map("pending_subject") @db.VarChar(255)
+  pendingEmail         String?                 @map("pending_email") @db.VarChar(255)
+  pendingHostedDomain  String?                 @map("pending_hosted_domain") @db.VarChar(255)
+  pendingFullName      String?                 @map("pending_full_name") @db.VarChar(255)
+  pendingAvatarUrl     String?                 @map("pending_avatar_url") @db.Text
+  pendingEmailVerified Boolean                 @default(false) @map("pending_email_verified")
+  linkChallengeHash    String?                 @unique @map("link_challenge_hash") @db.VarChar(128)
+  expiresAt            DateTime                @map("expires_at")
+  consumedAt           DateTime?               @map("consumed_at")
+  createdAt            DateTime                @default(now()) @map("created_at")
+
+  initiatingUser User? @relation(fields: [initiatingUserId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([initiatingUserId])
+  @@map("oauth_transactions")
+}
+
+model UniversityMembership {
+  id               String           @id @default(uuid()) @db.Uuid
+  universityId     String           @map("university_id") @db.Uuid
+  userId           String           @map("user_id") @db.Uuid
+  campusId         String?          @map("campus_id") @db.Uuid
+  departmentId     String?          @map("department_id") @db.Uuid
+  membershipNumber String?          @map("membership_number") @db.VarChar(100)
+  membershipStatus MembershipStatus @default(ACTIVE) @map("membership_status")
+  isExternalParticipant Boolean     @default(false) @map("is_external_participant")
+  joinedAt         DateTime         @default(now()) @map("joined_at")
+  leftAt           DateTime?        @map("left_at")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  university     University       @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campus         Campus?          @relation(fields: [universityId, campusId], references: [universityId, id], onDelete: SetNull)
+  department     Department?      @relation(fields: [universityId, departmentId], references: [universityId, id], onDelete: SetNull)
+  invitations    UserInvitation[] @relation("InvitedByMembership")
+  roleAccessReviews RoleAccessRequest[] @relation("RoleAccessReviewer")
+  activeSessions UserSession[]    @relation("SessionActiveMembership")
+
+  // Module 02 relations
+  roles                MembershipRole[]
+  clubMemberships      ClubMembership[]
+  committeeMemberships CommitteeMembership[]
+
+  // Module 03 relations
+  proposalsCreated ProposalVersion[] @relation("ProposalVersionCreator")
+  proposedEvents   EventProposal[]   @relation("ProposedByMembership")
+  proposalComments ProposalComment[]
+
+  // Module 04 relations
+  requestedApprovals    ApprovalRequest[]     @relation("ApprovalRequester")
+  assignedApprovalSteps ApprovalRequestStep[] @relation("AssignedStepApprover")
+  approvalDecisions     ApprovalDecision[]
+  delegationsGiven      ApprovalDelegation[]  @relation("DelegatorMembership")
+  delegationsReceived   ApprovalDelegation[]  @relation("DelegateeMembership")
+  specificPolicySteps   ApprovalPolicyStep[]  @relation("SpecificPolicyStepApprover")
+
+  // Module 05 relations
+  teamsLed                 Team[]                 @relation("TeamLeadMembership")
+  teamsArchived            Team[]                 @relation("TeamArchivedBy")
+  teamMemberships          TeamMember[]
+  tasksCreated             Task[]                 @relation("TaskCreator")
+  taskAssignments          TaskAssignment[]
+  taskComments             TaskComment[]
+  taskChecklistCompletions TaskChecklist[]        @relation("TaskChecklistCompletedBy")
+  staffAssignments         EventStaffAssignment[] @relation("StaffMembership")
+  staffAssigned            EventStaffAssignment[] @relation("StaffAssignedBy")
+  staffRevoked             EventStaffAssignment[] @relation("StaffRevokedBy")
+
+  // Module 06 relations
+  budgetRevisionsRequested BudgetRevision[] @relation("BudgetRevisionRequester")
+  expenseRequestsCreated   ExpenseRequest[] @relation("ExpenseRequestCreator")
+
+  // Module 07 relations
+  venueBookings      VenueBooking[]
+  resourceBookings   ResourceBooking[]
+  inventoryMovements ResourceInventoryMovement[]
+
+  // Module 08 relations
+  registrations          Registration[]
+  waitlistEntries        WaitlistEntry[]
+  attendancesMarked      AttendanceRecord[]  @relation("AttendanceChecker")
+  attendancesInvalidated AttendanceRecord[]  @relation("AttendanceInvalidator")
+  registrationGroupsLed  RegistrationGroup[] @relation("GroupLeader")
+
+  // Module 09 relations
+  announcementsCreated Announcement[] @relation("AnnouncementAuthor")
+
+  // Module 10 relations
+  readinessItemsVerified EventReadinessItem[]
+  incidentsReported      Incident[]           @relation("IncidentReporter")
+  incidentUpdatesMade    IncidentUpdate[]     @relation("IncidentUpdater")
+  statusUpdatesAuthored  EventStatusUpdate[]  @relation("StatusUpdateAuthor")
+
+  // Module 11 relations
+  judgeAssignments JudgeAssignment[]
+
+  // Module 12 relations
+  certificatesReceived Certificate[]     @relation("CertificateRecipient")
+  reportsGenerated     EventReport[]     @relation("ReportGenerator")
+  reportsPublished     EventReport[]     @relation("ReportPublisher")
+  settlementsCreated   EventSettlement[] @relation("SettlementOfficer")
+  settlementsDisputed  EventSettlement[] @relation("SettlementDisputer")
+
+  // Module 13 relations
+  activeInConversations    Conversation[]            @relation("ConversationActiveMembership")
+  conversationParticipants ConversationParticipant[]
+  messagesSent             Message[]
+  agentRunsTriggered       AgentRun[]                @relation("AgentRunActorMembership")
+  confirmationsDecided     AgentConfirmation[]       @relation("ConfirmationDecider")
+  memories                 AgentMemory[]
+
+  // Module 14 relations
+  fileAccessGrants FileAccessGrant[]
+  auditLogs        AuditLog[]            @relation("AuditActorMembership")
+  statusHistories  EntityStatusHistory[] @relation("StatusHistoryActor")
+
+  @@unique([universityId, userId])
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([userId])
+  @@index([campusId])
+  @@index([departmentId])
+  @@map("university_memberships")
+}
+
+model UserInvitation {
+  id                    String           @id @default(uuid()) @db.Uuid
+  universityId          String           @map("university_id") @db.Uuid
+  email                 String           @db.VarChar(255)
+  role                  String           @db.VarChar(100)
+  token                 String           @unique @db.VarChar(255)
+  invitedByMembershipId String?          @map("invited_by_membership_id") @db.Uuid
+  status                InvitationStatus @default(PENDING)
+  expiresAt             DateTime         @map("expires_at")
+  acceptedAt            DateTime?        @map("accepted_at")
+  createdAt             DateTime         @default(now()) @map("created_at")
+  updatedAt             DateTime         @updatedAt @map("updated_at")
+
+  university          University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  invitedByMembership UniversityMembership? @relation("InvitedByMembership", fields: [universityId, invitedByMembershipId], references: [universityId, id], onDelete: SetNull)
+
+  @@index([universityId])
+  @@index([email])
+  @@map("user_invitations")
+}
+
+model RoleAccessRequest {
+  id                     String           @id @default(uuid()) @db.Uuid
+  universityId           String           @map("university_id") @db.Uuid
+  userId                 String           @map("user_id") @db.Uuid
+  roleCode               String           @map("role_code") @db.VarChar(50)
+  status                 RoleAccessStatus @default(PENDING)
+  requestNote            String?          @map("request_note") @db.VarChar(1000)
+  reviewNote             String?          @map("review_note") @db.VarChar(1000)
+  reviewedByMembershipId String?          @map("reviewed_by_membership_id") @db.Uuid
+  reviewedAt             DateTime?        @map("reviewed_at")
+  createdAt              DateTime         @default(now()) @map("created_at")
+  updatedAt              DateTime         @updatedAt @map("updated_at")
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewer UniversityMembership? @relation("RoleAccessReviewer", fields: [universityId, reviewedByMembershipId], references: [universityId, id], onDelete: SetNull)
+
+  @@index([universityId, status, createdAt])
+  @@index([userId, createdAt])
+  @@map("role_access_requests")
+}
+
+model InstitutionApplication {
+  id                 String @id @default(uuid()) @db.Uuid
+  applicantId        String @map("applicant_id") @db.Uuid
+  reservedUniversityId String @unique @map("reserved_university_id") @db.Uuid
+  officialName       String @map("official_name") @db.VarChar(255)
+  normalizedName     String @map("normalized_name") @db.VarChar(255)
+  slug               String @db.VarChar(100)
+  website            String @db.VarChar(255)
+  contactEmail       String @map("contact_email") @db.VarChar(255)
+  claimedDomain      String @map("claimed_domain") @db.VarChar(255)
+  domainChallenge    String @unique @map("domain_challenge") @db.VarChar(64)
+  country            String @db.VarChar(100)
+  region             String? @db.VarChar(100)
+  city               String? @db.VarChar(100)
+  address            String? @db.Text
+  timezone           String @default("Asia/Kolkata") @db.VarChar(50)
+  applicantTitle     String @map("applicant_title") @db.VarChar(150)
+  authorityExplanation String @map("authority_explanation") @db.Text
+  status             InstitutionApplicationStatus @default(SUBMITTED)
+  reviewNote         String? @map("review_note") @db.Text
+  reviewerId         String? @map("reviewer_id") @db.Uuid
+  domainVerifiedAt   DateTime? @map("domain_verified_at")
+  authorityVerifiedAt DateTime? @map("authority_verified_at")
+  reviewedAt         DateTime? @map("reviewed_at")
+  provisionedUniversityId String? @unique @map("provisioned_university_id") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  applicant User @relation("InstitutionApplicant", fields: [applicantId], references: [id])
+  reviewer User? @relation("InstitutionReviewer", fields: [reviewerId], references: [id])
+  university University? @relation("ProvisionedInstitution", fields: [provisionedUniversityId], references: [id])
+  reviews InstitutionApplicationReview[]
+
+  @@index([applicantId, createdAt])
+  @@index([status, createdAt])
+  @@map("institution_applications")
+}
+
+model InstitutionApplicationReview {
+  id String @id @default(uuid()) @db.Uuid
+  applicationId String @map("application_id") @db.Uuid
+  reviewerId String @map("reviewer_id") @db.Uuid
+  decision String @db.VarChar(30)
+  note String @db.Text
+  domainVerified Boolean @map("domain_verified")
+  authorityVerified Boolean @map("authority_verified")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  application InstitutionApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  reviewer User @relation(fields: [reviewerId], references: [id])
+
+  @@index([applicationId, createdAt])
+  @@map("institution_application_reviews")
+}
+
+model InstitutionApplicationDraft {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @unique @map("user_id") @db.Uuid
+  content Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("institution_application_drafts")
+}
+
+model InstitutionPublicProfile {
+  id String @id @default(uuid()) @db.Uuid
+  universityId String @unique @map("university_id") @db.Uuid
+  displayName String @map("display_name") @db.VarChar(255)
+  description String? @db.Text
+  website String? @db.VarChar(255)
+  logoUrl String? @map("logo_url") @db.Text
+  bannerUrl String? @map("banner_url") @db.Text
+  publicAddress String? @map("public_address") @db.Text
+  publishedAt DateTime? @map("published_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+
+  @@map("institution_public_profiles")
+}
+
+model UserProfile {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @unique @map("user_id") @db.Uuid
+  bio              String?   @db.Text
+  gender           String?   @db.VarChar(50)
+  dateOfBirth      DateTime? @map("date_of_birth") @db.Date
+  emergencyContact Json?     @map("emergency_contact")
+  address          Json?
+  metadata         Json?
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+// =============================================================
+// MODULE 02: ROLES, PERMISSIONS AND ORGANIZATION
+// =============================================================
+
+enum ClubRole {
+  PRESIDENT
+  VICE_PRESIDENT
+  SECRETARY
+  TREASURER
+  FACULTY_COORDINATOR
+  LEAD
+  CORE_MEMBER
+  MEMBER
+  ALUMNI_MENTOR
+}
+
+model Role {
+  id           String   @id @default(uuid()) @db.Uuid
+  universityId String?  @map("university_id") @db.Uuid
+  name         String   @db.VarChar(100)
+  code         String   @db.VarChar(50)
+  description  String?  @db.Text
+  isSystem     Boolean  @default(false) @map("is_system")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  university           University?           @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  rolePermissions      RolePermission[]
+  membershipRoles      MembershipRole[]
+  approvalPolicySteps  ApprovalPolicyStep[]
+  approvalRequestSteps ApprovalRequestStep[]
+
+  @@unique([universityId, code])
+  @@index([universityId])
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(100)
+  name        String   @db.VarChar(100)
+  module      String   @db.VarChar(50)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String   @id @default(uuid()) @db.Uuid
+  roleId       String   @map("role_id") @db.Uuid
+  permissionId String   @map("permission_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model MembershipRole {
+  id                     String   @id @default(uuid()) @db.Uuid
+  universityMembershipId String   @map("university_membership_id") @db.Uuid
+  roleId                 String   @map("role_id") @db.Uuid
+  scope                  String?  @db.VarChar(100)
+  createdAt              DateTime @default(now()) @map("created_at")
+
+  membership UniversityMembership @relation(fields: [universityMembershipId], references: [id], onDelete: Cascade)
+  role       Role                 @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([universityMembershipId, roleId, scope])
+  @@index([universityMembershipId])
+  @@index([roleId])
+  @@map("membership_roles")
+}
+
+model Club {
+  id           String       @id @default(uuid()) @db.Uuid
+  universityId String       @map("university_id") @db.Uuid
+  campusId     String?      @map("campus_id") @db.Uuid
+  departmentId String?      @map("department_id") @db.Uuid
+  name         String       @db.VarChar(255)
+  slug         String       @db.VarChar(100)
+  description  String?      @db.Text
+  category     String?      @db.VarChar(100)
+  logoUrl      String?      @map("logo_url") @db.Text
+  status       CommonStatus @default(ACTIVE)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  deletedAt    DateTime?    @map("deleted_at")
+
+  university  University       @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  campus      Campus?          @relation(fields: [universityId, campusId], references: [universityId, id], onDelete: SetNull)
+  department  Department?      @relation(fields: [universityId, departmentId], references: [universityId, id], onDelete: SetNull)
+  memberships ClubMembership[]
+  events      Event[]
+
+  @@unique([universityId, slug])
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([campusId])
+  @@index([departmentId])
+  @@map("clubs")
+}
+
+model ClubMembership {
+  id                     String       @id @default(uuid()) @db.Uuid
+  clubId                 String       @map("club_id") @db.Uuid
+  universityMembershipId String       @map("university_membership_id") @db.Uuid
+  role                   ClubRole     @default(MEMBER)
+  status                 CommonStatus @default(ACTIVE)
+  joinedAt               DateTime     @default(now()) @map("joined_at")
+  leftAt                 DateTime?    @map("left_at")
+  createdAt              DateTime     @default(now()) @map("created_at")
+  updatedAt              DateTime     @updatedAt @map("updated_at")
+
+  club       Club                 @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  membership UniversityMembership @relation(fields: [universityMembershipId], references: [id], onDelete: Cascade)
+
+  @@unique([clubId, universityMembershipId])
+  @@index([clubId])
+  @@index([universityMembershipId])
+  @@map("club_memberships")
+}
+
+model Committee {
+  id            String       @id @default(uuid()) @db.Uuid
+  universityId  String       @map("university_id") @db.Uuid
+  name          String       @db.VarChar(255)
+  description   String?      @db.Text
+  committeeType String       @map("committee_type") @db.VarChar(100)
+  status        CommonStatus @default(ACTIVE)
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  deletedAt     DateTime?    @map("deleted_at")
+
+  university  University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  memberships CommitteeMembership[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@map("committees")
+}
+
+model CommitteeMembership {
+  id                     String    @id @default(uuid()) @db.Uuid
+  committeeId            String    @map("committee_id") @db.Uuid
+  universityMembershipId String    @map("university_membership_id") @db.Uuid
+  designation            String    @db.VarChar(100)
+  joinedAt               DateTime  @default(now()) @map("joined_at")
+  leftAt                 DateTime? @map("left_at")
+  createdAt              DateTime  @default(now()) @map("created_at")
+  updatedAt              DateTime  @updatedAt @map("updated_at")
+
+  committee  Committee            @relation(fields: [committeeId], references: [id], onDelete: Cascade)
+  membership UniversityMembership @relation(fields: [universityMembershipId], references: [id], onDelete: Cascade)
+
+  @@unique([committeeId, universityMembershipId])
+  @@index([committeeId])
+  @@index([universityMembershipId])
+  @@map("committee_memberships")
+}
+
+// =============================================================
+// MODULE 03: EVENT MANAGEMENT AND PLANNING
+// =============================================================
+
+enum EventType {
+  IN_PERSON
+  ONLINE
+  HYBRID
+}
+
+enum EventStatus {
+  DRAFT
+  PROPOSED
+  UNDER_REVIEW
+  APPROVED
+  PUBLISHED
+  REGISTRATION_OPEN
+  REGISTRATION_CLOSED
+  ONGOING
+  COMPLETED
+  CANCELLED
+  POSTPONED
+}
+
+enum EventVisibility {
+  PUBLIC
+  INTERNAL
+  PRIVATE
+}
+
+enum ProposalStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+}
+
+model EventCategory {
+  id           String   @id @default(uuid()) @db.Uuid
+  universityId String   @map("university_id") @db.Uuid
+  name         String   @db.VarChar(100)
+  code         String   @db.VarChar(50)
+  description  String?  @db.Text
+  iconUrl      String?  @map("icon_url") @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  events     Event[]
+
+  @@unique([universityId, code])
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@map("event_categories")
+}
+
+model Event {
+  id               String          @id @default(uuid()) @db.Uuid
+  universityId     String          @map("university_id") @db.Uuid
+  campusId         String?         @map("campus_id") @db.Uuid
+  departmentId     String?         @map("department_id") @db.Uuid
+  clubId           String?         @map("club_id") @db.Uuid
+  categoryId       String          @map("category_id") @db.Uuid
+  title            String          @db.VarChar(255)
+  slug             String          @db.VarChar(100)
+  shortDescription String?         @map("short_description") @db.VarChar(500)
+  fullDescription  String?         @map("full_description") @db.Text
+  bannerUrl        String?         @map("banner_url") @db.Text
+  eventType        EventType       @default(IN_PERSON) @map("event_type")
+  status           EventStatus     @default(DRAFT)
+  visibility       EventVisibility @default(PUBLIC)
+  startTime        DateTime        @map("start_time")
+  endTime          DateTime        @map("end_time")
+  timezone         String          @default("Asia/Kolkata") @db.VarChar(50)
+  maxCapacity      Int?            @map("max_capacity")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+  deletedAt        DateTime?       @map("deleted_at")
+
+  // Composite FKs guarantee tenant isolation across Campus, Department, Club, Category
+  university University    @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  campus     Campus?       @relation(fields: [universityId, campusId], references: [universityId, id], onDelete: SetNull)
+  department Department?   @relation(fields: [universityId, departmentId], references: [universityId, id], onDelete: SetNull)
+  club       Club?         @relation(fields: [universityId, clubId], references: [universityId, id], onDelete: SetNull)
+  category   EventCategory @relation(fields: [universityId, categoryId], references: [universityId, id], onDelete: Restrict)
+
+  proposals       EventProposal[]
+  scheduleItems   EventScheduleItem[]
+  sessions        EventSession[]
+  tagAssignments  EventTagAssignment[]
+  documents       EventDocument[]
+  dependencies    EventDependency[]   @relation("PrimaryEventDependencies")
+  dependentEvents EventDependency[]   @relation("DependentOnEvents")
+
+  // Module 04 relations
+  approvalSubjects ApprovalSubject[]
+
+  // Module 05 relations
+  teams            Team[]
+  tasks            Task[]
+  staffAssignments EventStaffAssignment[]
+
+  // Module 06 relations
+  budgets               Budget[]
+  expenseRequests       ExpenseRequest[]
+  expenses              Expense[]
+  sponsorshipPackages   SponsorshipPackage[]
+  sponsorships          Sponsorship[]
+  financialTransactions FinancialTransaction[]
+
+  // Module 07 relations
+  venueBookings    VenueBooking[]
+  resourceBookings ResourceBooking[]
+
+  // Module 08 relations
+  registrationForms  RegistrationForm[]
+  registrations      Registration[]
+  waitlistEntries    WaitlistEntry[]
+  attendanceRecords  AttendanceRecord[]
+  registrationGroups RegistrationGroup[]
+
+  // Module 09 relations
+  announcements Announcement[]
+
+  // Module 10 relations
+  readinessChecklists EventReadinessChecklist[]
+  incidents           Incident[]
+  statusUpdates       EventStatusUpdate[]
+
+  // Module 11 relations
+  judgingRubrics   JudgingRubric[]
+  judgeAssignments JudgeAssignment[]
+  submissions      Submission[]
+  results          Result[]
+
+  // Module 12 relations
+  certificates  Certificate[]
+  feedbackForms FeedbackForm[]
+  eventReports  EventReport[]
+  eventMetrics  EventMetric[]
+  settlement    EventSettlement?
+
+  // Module 13 relations
+  conversations Conversation[]
+  automations   Automation[]
+
+  @@unique([universityId, slug])
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([campusId])
+  @@index([departmentId])
+  @@index([clubId])
+  @@index([categoryId])
+  @@index([startTime, endTime])
+  @@map("events")
+}
+
+model EventProposal {
+  id                     String         @id @default(uuid()) @db.Uuid
+  universityId           String         @map("university_id") @db.Uuid
+  eventId                String         @map("event_id") @db.Uuid
+  proposedByMembershipId String         @map("proposed_by_membership_id") @db.Uuid
+  title                  String         @db.VarChar(255)
+  rationale              String?        @db.Text
+  expectedOutcomes       String?        @map("expected_outcomes") @db.Text
+  estimatedBudgetPaise   BigInt         @default(0) @map("estimated_budget_paise")
+  status                 ProposalStatus @default(DRAFT)
+  submittedAt            DateTime?      @map("submitted_at")
+  approvedAt             DateTime?      @map("approved_at")
+  rejectedAt             DateTime?      @map("rejected_at")
+  createdAt              DateTime       @default(now()) @map("created_at")
+  updatedAt              DateTime       @updatedAt @map("updated_at")
+
+  university           University           @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event                Event                @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  proposedByMembership UniversityMembership @relation("ProposedByMembership", fields: [universityId, proposedByMembershipId], references: [universityId, id], onDelete: Restrict)
+  versions             ProposalVersion[]
+  comments             ProposalComment[]
+  approvalSubjects     ApprovalSubject[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@index([proposedByMembershipId])
+  @@map("event_proposals")
+}
+
+model ProposalVersion {
+  id                    String   @id @default(uuid()) @db.Uuid
+  eventProposalId       String   @map("event_proposal_id") @db.Uuid
+  versionNumber         Int      @map("version_number")
+  changesSummary        String?  @map("changes_summary") @db.Text
+  contentSnapshot       Json     @map("content_snapshot")
+  createdByMembershipId String   @map("created_by_membership_id") @db.Uuid
+  createdAt             DateTime @default(now()) @map("created_at")
+
+  proposal            EventProposal        @relation(fields: [eventProposalId], references: [id], onDelete: Cascade)
+  createdByMembership UniversityMembership @relation("ProposalVersionCreator", fields: [createdByMembershipId], references: [id], onDelete: Restrict)
+
+  @@unique([eventProposalId, versionNumber])
+  @@index([eventProposalId])
+  @@map("proposal_versions")
+}
+
+model ProposalComment {
+  id                 String   @id @default(uuid()) @db.Uuid
+  eventProposalId    String   @map("event_proposal_id") @db.Uuid
+  authorMembershipId String   @map("author_membership_id") @db.Uuid
+  comment            String   @db.Text
+  isInternal         Boolean  @default(false) @map("is_internal")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  proposal         EventProposal        @relation(fields: [eventProposalId], references: [id], onDelete: Cascade)
+  authorMembership UniversityMembership @relation(fields: [authorMembershipId], references: [id], onDelete: Cascade)
+
+  @@index([eventProposalId])
+  @@index([authorMembershipId])
+  @@map("proposal_comments")
+}
+
+model EventScheduleItem {
+  id            String   @id @default(uuid()) @db.Uuid
+  universityId  String   @map("university_id") @db.Uuid
+  eventId       String   @map("event_id") @db.Uuid
+  title         String   @db.VarChar(255)
+  description   String?  @db.Text
+  startTime     DateTime @map("start_time")
+  endTime       DateTime @map("end_time")
+  venueNotes    String?  @map("venue_notes") @db.VarChar(255)
+  sequenceOrder Int      @default(0) @map("sequence_order")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event      @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+
+  @@index([universityId])
+  @@index([eventId])
+  @@map("event_schedule_items")
+}
+
+model EventSession {
+  id             String       @id @default(uuid()) @db.Uuid
+  universityId   String       @map("university_id") @db.Uuid
+  eventId        String       @map("event_id") @db.Uuid
+  title          String       @db.VarChar(255)
+  speakerDetails Json?        @map("speaker_details")
+  startTime      DateTime     @map("start_time")
+  endTime        DateTime     @map("end_time")
+  capacity       Int?
+  sessionType    String?      @map("session_type") @db.VarChar(100)
+  status         CommonStatus @default(ACTIVE)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  university        University         @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event             Event              @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  attendanceRecords AttendanceRecord[]
+
+  @@index([universityId])
+  @@index([eventId])
+  @@map("event_sessions")
+}
+
+model EventDependency {
+  id               String   @id @default(uuid()) @db.Uuid
+  universityId     String   @map("university_id") @db.Uuid
+  eventId          String   @map("event_id") @db.Uuid
+  dependsOnEventId String   @map("depends_on_event_id") @db.Uuid
+  dependencyType   String   @map("dependency_type") @db.VarChar(100)
+  notes            String?  @db.Text
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  university     University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event          Event      @relation("PrimaryEventDependencies", fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  dependsOnEvent Event      @relation("DependentOnEvents", fields: [universityId, dependsOnEventId], references: [universityId, id], onDelete: Restrict)
+
+  @@unique([eventId, dependsOnEventId])
+  @@index([universityId])
+  @@index([eventId])
+  @@index([dependsOnEventId])
+  @@map("event_dependencies")
+}
+
+model EventDocument {
+  id           String   @id @default(uuid()) @db.Uuid
+  universityId String   @map("university_id") @db.Uuid
+  eventId      String   @map("event_id") @db.Uuid
+  fileId       String?  @map("file_id") @db.Uuid
+  documentType String   @map("document_type") @db.VarChar(100)
+  title        String   @db.VarChar(255)
+  documentUrl  String?  @map("document_url") @db.Text
+  isPublic     Boolean  @default(true) @map("is_public")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event      @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  file       File?      @relation("EventDocumentFile", fields: [fileId], references: [id], onDelete: SetNull)
+
+  @@index([universityId])
+  @@index([eventId])
+  @@index([fileId])
+  @@map("event_documents")
+}
+
+model EventTag {
+  id           String   @id @default(uuid()) @db.Uuid
+  universityId String   @map("university_id") @db.Uuid
+  name         String   @db.VarChar(100)
+  slug         String   @db.VarChar(100)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  university  University           @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  assignments EventTagAssignment[]
+
+  @@unique([universityId, slug])
+  @@index([universityId])
+  @@map("event_tags")
+}
+
+model EventTagAssignment {
+  id         String   @id @default(uuid()) @db.Uuid
+  eventId    String   @map("event_id") @db.Uuid
+  eventTagId String   @map("event_tag_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  event Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  tag   EventTag @relation(fields: [eventTagId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, eventTagId])
+  @@index([eventId])
+  @@index([eventTagId])
+  @@map("event_tag_assignments")
+}
+
+// =============================================================
+// MODULE 04: APPROVAL AND GOVERNANCE
+// =============================================================
+
+enum ApprovalSubjectType {
+  EVENT_PROPOSAL
+  EXPENSE_REQUEST
+  VENUE_BOOKING
+  RESOURCE_BOOKING
+  BUDGET_REVISION
+}
+
+enum ApprovalRequestStatus {
+  PENDING
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  CHANGES_REQUESTED
+  CANCELLED
+  ESCALATED
+}
+
+enum ApprovalStepStatus {
+  PENDING
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  CHANGES_REQUESTED
+  SKIPPED
+}
+
+enum ApprovalDecisionType {
+  APPROVE
+  REJECT
+  REQUEST_REVISION
+  DELEGATE
+}
+
+model ApprovalPolicy {
+  id             String              @id @default(uuid()) @db.Uuid
+  universityId   String              @map("university_id") @db.Uuid
+  name           String              @db.VarChar(255)
+  description    String?             @db.Text
+  subjectType    ApprovalSubjectType @map("subject_type")
+  minAmountPaise BigInt?             @map("min_amount_paise")
+  maxAmountPaise BigInt?             @map("max_amount_paise")
+  isActive       Boolean             @default(true) @map("is_active")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  university University           @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  steps      ApprovalPolicyStep[]
+  requests   ApprovalRequest[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([subjectType])
+  @@map("approval_policies")
+}
+
+model ApprovalPolicyStep {
+  id                     String   @id @default(uuid()) @db.Uuid
+  approvalPolicyId       String   @map("approval_policy_id") @db.Uuid
+  stepOrder              Int      @map("step_order")
+  stepName               String   @map("step_name") @db.VarChar(100)
+  approverRoleId         String?  @map("approver_role_id") @db.Uuid
+  specificMembershipId   String?  @map("specific_membership_id") @db.Uuid
+  isRequired             Boolean  @default(true) @map("is_required")
+  escalationTimeoutHours Int?     @map("escalation_timeout_hours")
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  policy             ApprovalPolicy        @relation(fields: [approvalPolicyId], references: [id], onDelete: Cascade)
+  approverRole       Role?                 @relation(fields: [approverRoleId], references: [id], onDelete: SetNull)
+  specificMembership UniversityMembership? @relation("SpecificPolicyStepApprover", fields: [specificMembershipId], references: [id], onDelete: SetNull)
+
+  @@unique([approvalPolicyId, stepOrder])
+  @@index([approvalPolicyId])
+  @@map("approval_policy_steps")
+}
+
+model ApprovalSubject {
+  id                String              @id @default(uuid()) @db.Uuid
+  universityId      String              @map("university_id") @db.Uuid
+  subjectType       ApprovalSubjectType @map("subject_type")
+  eventId           String?             @map("event_id") @db.Uuid
+  eventProposalId   String?             @map("event_proposal_id") @db.Uuid
+  expenseRequestId  String?             @map("expense_request_id") @db.Uuid
+  venueBookingId    String?             @map("venue_booking_id") @db.Uuid
+  resourceBookingId String?             @map("resource_booking_id") @db.Uuid
+  budgetRevisionId  String?             @map("budget_revision_id") @db.Uuid
+  createdAt         DateTime            @default(now()) @map("created_at")
+
+  // Rebuilt relations covering all 5 ApprovalSubjectType values cleanly
+  university      University       @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event           Event?           @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  eventProposal   EventProposal?   @relation(fields: [universityId, eventProposalId], references: [universityId, id], onDelete: Cascade)
+  expenseRequest  ExpenseRequest?  @relation(fields: [universityId, expenseRequestId], references: [universityId, id], onDelete: Cascade)
+  venueBooking    VenueBooking?    @relation(fields: [universityId, venueBookingId], references: [universityId, id], onDelete: Cascade)
+  resourceBooking ResourceBooking? @relation(fields: [universityId, resourceBookingId], references: [universityId, id], onDelete: Cascade)
+  budgetRevision  BudgetRevision?  @relation(fields: [budgetRevisionId], references: [id], onDelete: Cascade)
+  request         ApprovalRequest?
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@index([eventProposalId])
+  @@index([expenseRequestId])
+  @@index([venueBookingId])
+  @@index([resourceBookingId])
+  @@index([budgetRevisionId])
+  @@map("approval_subjects")
+}
+
+model ApprovalRequest {
+  id                      String                @id @default(uuid()) @db.Uuid
+  universityId            String                @map("university_id") @db.Uuid
+  approvalSubjectId       String                @unique @map("approval_subject_id") @db.Uuid
+  approvalPolicyId        String?               @map("approval_policy_id") @db.Uuid
+  requestedByMembershipId String                @map("requested_by_membership_id") @db.Uuid
+  status                  ApprovalRequestStatus @default(PENDING)
+  submittedAt             DateTime              @default(now()) @map("submitted_at")
+  resolvedAt              DateTime?             @map("resolved_at")
+  notes                   String?               @db.Text
+  createdAt               DateTime              @default(now()) @map("created_at")
+  updatedAt               DateTime              @updatedAt @map("updated_at")
+
+  university            University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  subject               ApprovalSubject       @relation(fields: [universityId, approvalSubjectId], references: [universityId, id], onDelete: Cascade)
+  policy                ApprovalPolicy?       @relation(fields: [universityId, approvalPolicyId], references: [universityId, id], onDelete: SetNull)
+  requestedByMembership UniversityMembership  @relation("ApprovalRequester", fields: [universityId, requestedByMembershipId], references: [universityId, id], onDelete: Restrict)
+  steps                 ApprovalRequestStep[]
+
+  @@unique([universityId, approvalSubjectId])
+  @@index([universityId])
+  @@index([approvalPolicyId])
+  @@index([requestedByMembershipId])
+  @@index([status])
+  @@map("approval_requests")
+}
+
+model ApprovalRequestStep {
+  id                   String             @id @default(uuid()) @db.Uuid
+  approvalRequestId    String             @map("approval_request_id") @db.Uuid
+  stepOrder            Int                @map("step_order")
+  stepName             String             @map("step_name") @db.VarChar(100)
+  assignedMembershipId String?            @map("assigned_membership_id") @db.Uuid
+  assignedRoleId       String?            @map("assigned_role_id") @db.Uuid
+  status               ApprovalStepStatus @default(PENDING)
+  dueDate              DateTime?          @map("due_date")
+  createdAt            DateTime           @default(now()) @map("created_at")
+  updatedAt            DateTime           @updatedAt @map("updated_at")
+
+  request            ApprovalRequest       @relation(fields: [approvalRequestId], references: [id], onDelete: Cascade)
+  assignedMembership UniversityMembership? @relation("AssignedStepApprover", fields: [assignedMembershipId], references: [id], onDelete: SetNull)
+  assignedRole       Role?                 @relation(fields: [assignedRoleId], references: [id], onDelete: SetNull)
+  decisions          ApprovalDecision[]
+
+  @@unique([approvalRequestId, stepOrder])
+  @@index([approvalRequestId])
+  @@index([assignedMembershipId])
+  @@index([assignedRoleId])
+  @@map("approval_request_steps")
+}
+
+model ApprovalDecision {
+  id                    String               @id @default(uuid()) @db.Uuid
+  approvalRequestStepId String               @map("approval_request_step_id") @db.Uuid
+  decidedByMembershipId String               @map("decided_by_membership_id") @db.Uuid
+  decision              ApprovalDecisionType
+  remarks               String?              @db.Text
+  decidedAt             DateTime             @default(now()) @map("decided_at")
+  createdAt             DateTime             @default(now()) @map("created_at")
+
+  step                ApprovalRequestStep  @relation(fields: [approvalRequestStepId], references: [id], onDelete: Cascade)
+  decidedByMembership UniversityMembership @relation(fields: [decidedByMembershipId], references: [id], onDelete: Restrict)
+
+  @@index([approvalRequestStepId])
+  @@index([decidedByMembershipId])
+  @@map("approval_decisions")
+}
+
+model ApprovalDelegation {
+  id                    String   @id @default(uuid()) @db.Uuid
+  universityId          String   @map("university_id") @db.Uuid
+  delegatorMembershipId String   @map("delegator_membership_id") @db.Uuid
+  delegateeMembershipId String   @map("delegatee_membership_id") @db.Uuid
+  startTime             DateTime @map("start_time")
+  endTime               DateTime @map("end_time")
+  reason                String?  @db.Text
+  isActive              Boolean  @default(true) @map("is_active")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  university          University           @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  delegatorMembership UniversityMembership @relation("DelegatorMembership", fields: [universityId, delegatorMembershipId], references: [universityId, id], onDelete: Cascade)
+  delegateeMembership UniversityMembership @relation("DelegateeMembership", fields: [universityId, delegateeMembershipId], references: [universityId, id], onDelete: Cascade)
+
+  @@index([universityId])
+  @@index([delegatorMembershipId])
+  @@index([delegateeMembershipId])
+  @@map("approval_delegations")
+}
+
+// =============================================================
+// MODULE 05: TEAM AND TASK MANAGEMENT
+// =============================================================
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  BLOCKED
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskDependencyType {
+  FINISH_TO_START
+  START_TO_START
+  FINISH_TO_FINISH
+}
+
+model Team {
+  id                     String    @id @default(uuid()) @db.Uuid
+  universityId           String    @map("university_id") @db.Uuid
+  eventId                String    @map("event_id") @db.Uuid
+  name                   String    @db.VarChar(100)
+  code                   String?   @db.VarChar(50)
+  description            String?   @db.Text
+  teamLeadMembershipId   String?   @map("team_lead_membership_id") @db.Uuid
+  isArchived             Boolean   @default(false) @map("is_archived")
+  archivedAt             DateTime? @map("archived_at")
+  archivedByMembershipId String?   @map("archived_by_membership_id") @db.Uuid
+  createdAt              DateTime  @default(now()) @map("created_at")
+  updatedAt              DateTime  @updatedAt @map("updated_at")
+
+  university       University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event            Event                 @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  teamLead         UniversityMembership? @relation("TeamLeadMembership", fields: [universityId, teamLeadMembershipId], references: [universityId, id], onDelete: SetNull)
+  archivedBy       UniversityMembership? @relation("TeamArchivedBy", fields: [universityId, archivedByMembershipId], references: [universityId, id], onDelete: SetNull)
+  members          TeamMember[]
+  tasks            Task[]
+  submissions      Submission[]
+  staffAssignments EventStaffAssignment[]
+
+  @@unique([eventId, name])
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@index([teamLeadMembershipId])
+  @@index([isArchived])
+  @@index([eventId, isArchived])
+  @@map("teams")
+}
+
+model TeamMember {
+  id                     String   @id @default(uuid()) @db.Uuid
+  teamId                 String   @map("team_id") @db.Uuid
+  universityMembershipId String   @map("university_membership_id") @db.Uuid
+  roleInTeam             String   @default("MEMBER") @map("role_in_team") @db.VarChar(50)
+  joinedAt               DateTime @default(now()) @map("joined_at")
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  team       Team                 @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  membership UniversityMembership @relation(fields: [universityMembershipId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, universityMembershipId])
+  @@index([teamId])
+  @@index([universityMembershipId])
+  @@map("team_members")
+}
+
+enum EventStaffStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum EventStaffPermission {
+  CHECK_IN_OPERATOR
+  SESSION_OPERATOR
+  REGISTRATION_DESK
+  LOGISTICS_SUPPORT
+  HOSPITALITY_LIAISON
+  TECHNICAL_SUPPORT
+}
+
+model EventStaffAssignment {
+  id                     String               @id @default(uuid()) @db.Uuid
+  universityId           String               @map("university_id") @db.Uuid
+  eventId                String               @map("event_id") @db.Uuid
+  universityMembershipId String               @map("university_membership_id") @db.Uuid
+  teamId                 String?              @map("team_id") @db.Uuid
+  permission             EventStaffPermission @map("permission")
+  status                 EventStaffStatus     @default(ACTIVE) @map("status")
+  notes                  String?              @db.VarChar(255)
+  assignedByMembershipId String               @map("assigned_by_membership_id") @db.Uuid
+  assignedAt             DateTime             @default(now()) @map("assigned_at")
+  revokedAt              DateTime?            @map("revoked_at")
+  revokedByMembershipId  String?              @map("revoked_by_membership_id") @db.Uuid
+  revocationReason       String?              @map("revocation_reason") @db.VarChar(255)
+  expiresAt              DateTime?            @map("expires_at")
+  createdAt              DateTime             @default(now()) @map("created_at")
+  updatedAt              DateTime             @updatedAt @map("updated_at")
+
+  university   University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event        Event                 @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  membership   UniversityMembership  @relation("StaffMembership", fields: [universityMembershipId], references: [id], onDelete: Cascade)
+  team         Team?                 @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  assignedBy   UniversityMembership  @relation("StaffAssignedBy", fields: [assignedByMembershipId], references: [id], onDelete: Restrict)
+  revokedBy    UniversityMembership? @relation("StaffRevokedBy", fields: [revokedByMembershipId], references: [id], onDelete: SetNull)
+
+  @@index([universityId])
+  @@index([eventId])
+  @@index([universityMembershipId])
+  @@index([teamId])
+  @@index([status])
+  @@map("event_staff_assignments")
+}
+
+model Task {
+  id                    String       @id @default(uuid()) @db.Uuid
+  universityId          String       @map("university_id") @db.Uuid
+  eventId               String       @map("event_id") @db.Uuid
+  teamId                String?      @map("team_id") @db.Uuid
+  title                 String       @db.VarChar(255)
+  description           String?      @db.Text
+  priority              TaskPriority @default(MEDIUM)
+  status                TaskStatus   @default(TODO)
+  dueDate               DateTime?    @map("due_date")
+  estimatedHours        Int?         @default(0) @map("estimated_hours")
+  createdByMembershipId String       @map("created_by_membership_id") @db.Uuid
+  createdAt             DateTime     @default(now()) @map("created_at")
+  updatedAt             DateTime     @updatedAt @map("updated_at")
+
+  university  University           @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event       Event                @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  team        Team?                @relation(fields: [universityId, teamId], references: [universityId, id], onDelete: SetNull)
+  creator     UniversityMembership @relation("TaskCreator", fields: [universityId, createdByMembershipId], references: [universityId, id], onDelete: Restrict)
+  assignments TaskAssignment[]
+  comments    TaskComment[]
+  checklists  TaskChecklist[]
+
+  dependencies TaskDependency[] @relation("PrimaryTaskDependencies")
+  dependents   TaskDependency[] @relation("DependentTasks")
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@index([teamId])
+  @@index([status])
+  @@index([priority])
+  @@map("tasks")
+}
+
+model TaskAssignment {
+  id                     String   @id @default(uuid()) @db.Uuid
+  taskId                 String   @map("task_id") @db.Uuid
+  universityMembershipId String   @map("university_membership_id") @db.Uuid
+  assignedAt             DateTime @default(now()) @map("assigned_at")
+  createdAt              DateTime @default(now()) @map("created_at")
+
+  task       Task                 @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  membership UniversityMembership @relation(fields: [universityMembershipId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, universityMembershipId])
+  @@index([taskId])
+  @@index([universityMembershipId])
+  @@map("task_assignments")
+}
+
+model TaskComment {
+  id                 String   @id @default(uuid()) @db.Uuid
+  taskId             String   @map("task_id") @db.Uuid
+  authorMembershipId String   @map("author_membership_id") @db.Uuid
+  comment            String   @db.Text
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  task             Task                 @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  authorMembership UniversityMembership @relation(fields: [authorMembershipId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@index([authorMembershipId])
+  @@map("task_comments")
+}
+
+model TaskDependency {
+  id              String             @id @default(uuid()) @db.Uuid
+  taskId          String             @map("task_id") @db.Uuid
+  dependsOnTaskId String             @map("depends_on_task_id") @db.Uuid
+  dependencyType  TaskDependencyType @default(FINISH_TO_START) @map("dependency_type")
+  createdAt       DateTime           @default(now()) @map("created_at")
+
+  task          Task @relation("PrimaryTaskDependencies", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOnTask Task @relation("DependentTasks", fields: [dependsOnTaskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, dependsOnTaskId])
+  @@index([taskId])
+  @@index([dependsOnTaskId])
+  @@map("task_dependencies")
+}
+
+model TaskChecklist {
+  id                      String    @id @default(uuid()) @db.Uuid
+  taskId                  String    @map("task_id") @db.Uuid
+  title                   String    @db.VarChar(255)
+  isCompleted             Boolean   @default(false) @map("is_completed")
+  completedByMembershipId String?   @map("completed_by_membership_id") @db.Uuid
+  completedAt             DateTime? @map("completed_at")
+  position                Int       @default(0)
+  createdAt               DateTime  @default(now()) @map("created_at")
+  updatedAt               DateTime  @updatedAt @map("updated_at")
+
+  task        Task                  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  completedBy UniversityMembership? @relation("TaskChecklistCompletedBy", fields: [completedByMembershipId], references: [id], onDelete: SetNull)
+
+  @@index([taskId])
+  @@map("task_checklists")
+}
+
+// =============================================================
+// MODULE 06: FINANCE AND SPONSORSHIP
+// =============================================================
+
+enum ExpenseRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  DISBURSED
+  CANCELLED
+}
+
+enum ExpenseStatus {
+  RECORDED
+  SETTLED
+  DISPUTED
+  VOIDED
+}
+
+enum PaymentMode {
+  BANK_TRANSFER
+  UPI
+  CASH
+  CARD
+  CHEQUE
+  REIMBURSEMENT
+}
+
+enum SponsorshipStatus {
+  PLEDGED
+  CONTRACTED
+  INVOICED
+  PAID
+  CANCELLED
+}
+
+enum TransactionType {
+  CREDIT
+  DEBIT
+}
+
+enum TransactionSourceType {
+  SPONSORSHIP
+  TICKET_SALE
+  EXPENSE
+  REIMBURSEMENT
+  GRANT
+  REFUND
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REVERSED
+}
+
+model Budget {
+  id                  String       @id @default(uuid()) @db.Uuid
+  universityId        String       @map("university_id") @db.Uuid
+  eventId             String       @map("event_id") @db.Uuid
+  totalAllocatedPaise BigInt       @default(0) @map("total_allocated_paise")
+  totalSpentPaise     BigInt       @default(0) @map("total_spent_paise")
+  currency            String       @default("INR") @db.VarChar(10)
+  status              CommonStatus @default(ACTIVE)
+  createdAt           DateTime     @default(now()) @map("created_at")
+  updatedAt           DateTime     @updatedAt @map("updated_at")
+
+  university University       @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event            @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  items      BudgetItem[]
+  revisions  BudgetRevision[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@map("budgets")
+}
+
+model BudgetItem {
+  id             String   @id @default(uuid()) @db.Uuid
+  budgetId       String   @map("budget_id") @db.Uuid
+  categoryName   String   @map("category_name") @db.VarChar(100)
+  description    String?  @db.Text
+  allocatedPaise BigInt   @default(0) @map("allocated_paise")
+  spentPaise     BigInt   @default(0) @map("spent_paise")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  budget          Budget           @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  expenseRequests ExpenseRequest[]
+  expenses        Expense[]
+
+  @@index([budgetId])
+  @@map("budget_items")
+}
+
+model BudgetRevision {
+  id                      String    @id @default(uuid()) @db.Uuid
+  budgetId                String    @map("budget_id") @db.Uuid
+  revisionNumber          Int       @map("revision_number")
+  previousAmountPaise     BigInt    @map("previous_amount_paise")
+  revisedAmountPaise      BigInt    @map("revised_amount_paise")
+  reason                  String    @db.Text
+  requestedByMembershipId String    @map("requested_by_membership_id") @db.Uuid
+  approvedAt              DateTime? @map("approved_at")
+  createdAt               DateTime  @default(now()) @map("created_at")
+
+  budget                Budget               @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  requestedByMembership UniversityMembership @relation("BudgetRevisionRequester", fields: [requestedByMembershipId], references: [id], onDelete: Restrict)
+  approvalSubjects      ApprovalSubject[]
+
+  @@unique([budgetId, revisionNumber])
+  @@index([budgetId])
+  @@map("budget_revisions")
+}
+
+model ExpenseRequest {
+  id                      String               @id @default(uuid()) @db.Uuid
+  universityId            String               @map("university_id") @db.Uuid
+  eventId                 String               @map("event_id") @db.Uuid
+  budgetItemId            String?              @map("budget_item_id") @db.Uuid
+  requestedByMembershipId String               @map("requested_by_membership_id") @db.Uuid
+  title                   String               @db.VarChar(255)
+  description             String?              @db.Text
+  amountPaise             BigInt               @map("amount_paise")
+  status                  ExpenseRequestStatus @default(PENDING)
+  createdAt               DateTime             @default(now()) @map("created_at")
+  updatedAt               DateTime             @updatedAt @map("updated_at")
+
+  university            University           @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event                 Event                @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  budgetItem            BudgetItem?          @relation(fields: [budgetItemId], references: [id], onDelete: SetNull)
+  requestedByMembership UniversityMembership @relation("ExpenseRequestCreator", fields: [universityId, requestedByMembershipId], references: [universityId, id], onDelete: Restrict)
+  expenses              Expense[]
+  approvalSubjects      ApprovalSubject[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@index([budgetItemId])
+  @@index([requestedByMembershipId])
+  @@index([status])
+  @@map("expense_requests")
+}
+
+model Expense {
+  id               String        @id @default(uuid()) @db.Uuid
+  universityId     String        @map("university_id") @db.Uuid
+  eventId          String        @map("event_id") @db.Uuid
+  expenseRequestId String?       @map("expense_request_id") @db.Uuid
+  budgetItemId     String?       @map("budget_item_id") @db.Uuid
+  payeeName        String        @map("payee_name") @db.VarChar(255)
+  amountPaise      BigInt        @map("amount_paise")
+  paymentMode      PaymentMode   @default(BANK_TRANSFER) @map("payment_mode")
+  paidAt           DateTime?     @map("paid_at")
+  status           ExpenseStatus @default(RECORDED)
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+
+  university     University       @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event          Event            @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  expenseRequest ExpenseRequest?  @relation(fields: [universityId, expenseRequestId], references: [universityId, id], onDelete: SetNull)
+  budgetItem     BudgetItem?      @relation(fields: [budgetItemId], references: [id], onDelete: SetNull)
+  receipts       ExpenseReceipt[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@index([expenseRequestId])
+  @@index([budgetItemId])
+  @@map("expenses")
+}
+
+model ExpenseReceipt {
+  id            String   @id @default(uuid()) @db.Uuid
+  expenseId     String   @map("expense_id") @db.Uuid
+  fileId        String?  @map("file_id") @db.Uuid
+  receiptNumber String?  @map("receipt_number") @db.VarChar(100)
+  receiptUrl    String?  @map("receipt_url") @db.Text
+  notes         String?  @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  expense Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  file    File?   @relation("ExpenseReceiptFile", fields: [fileId], references: [id], onDelete: SetNull)
+
+  @@index([expenseId])
+  @@index([fileId])
+  @@map("expense_receipts")
+}
+
+model Sponsor {
+  id            String       @id @default(uuid()) @db.Uuid
+  universityId  String       @map("university_id") @db.Uuid
+  name          String       @db.VarChar(255)
+  companyName   String?      @map("company_name") @db.VarChar(255)
+  contactPerson String?      @map("contact_person") @db.VarChar(255)
+  email         String?      @db.VarChar(255)
+  phone         String?      @db.VarChar(50)
+  website       String?      @db.VarChar(255)
+  logoUrl       String?      @map("logo_url") @db.Text
+  status        CommonStatus @default(ACTIVE)
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  university   University    @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  sponsorships Sponsorship[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@map("sponsors")
+}
+
+model SponsorshipPackage {
+  id              String   @id @default(uuid()) @db.Uuid
+  universityId    String   @map("university_id") @db.Uuid
+  eventId         String?  @map("event_id") @db.Uuid
+  name            String   @db.VarChar(100)
+  tier            String?  @db.VarChar(50)
+  amountPaise     BigInt   @map("amount_paise")
+  benefitsSummary String?  @map("benefits_summary") @db.Text
+  maxSlots        Int?     @map("max_slots")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  university   University    @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event        Event?        @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: SetNull)
+  sponsorships Sponsorship[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@map("sponsorship_packages")
+}
+
+model Sponsorship {
+  id                   String            @id @default(uuid()) @db.Uuid
+  universityId         String            @map("university_id") @db.Uuid
+  eventId              String            @map("event_id") @db.Uuid
+  sponsorId            String            @map("sponsor_id") @db.Uuid
+  sponsorshipPackageId String?           @map("sponsorship_package_id") @db.Uuid
+  agreedAmountPaise    BigInt            @map("agreed_amount_paise")
+  status               SponsorshipStatus @default(PLEDGED)
+  signedAt             DateTime?         @map("signed_at")
+  createdAt            DateTime          @default(now()) @map("created_at")
+  updatedAt            DateTime          @updatedAt @map("updated_at")
+
+  university University          @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event               @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  sponsor    Sponsor             @relation(fields: [universityId, sponsorId], references: [universityId, id], onDelete: Restrict)
+  package    SponsorshipPackage? @relation(fields: [universityId, sponsorshipPackageId], references: [universityId, id], onDelete: SetNull)
+
+  @@unique([eventId, sponsorId])
+  @@index([universityId])
+  @@index([eventId])
+  @@index([sponsorId])
+  @@map("sponsorships")
+}
+
+model FinancialTransaction {
+  id              String                @id @default(uuid()) @db.Uuid
+  universityId    String                @map("university_id") @db.Uuid
+  eventId         String                @map("event_id") @db.Uuid
+  transactionType TransactionType       @map("transaction_type")
+  sourceType      TransactionSourceType @map("source_type")
+  sourceId        String?               @map("source_id") @db.Uuid
+  amountPaise     BigInt                @map("amount_paise")
+  currency        String                @default("INR") @db.VarChar(10)
+  referenceNumber String?               @map("reference_number") @db.VarChar(100)
+  status          TransactionStatus     @default(COMPLETED)
+  transactionTime DateTime              @default(now()) @map("transaction_time")
+  createdAt       DateTime              @default(now()) @map("created_at")
+  updatedAt       DateTime              @updatedAt @map("updated_at")
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event      @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+
+  @@index([universityId])
+  @@index([eventId])
+  @@index([transactionType])
+  @@index([sourceType, sourceId])
+  @@map("financial_transactions")
+}
+
+// =============================================================
+// MODULE 07: VENUE AND RESOURCE MANAGEMENT
+// =============================================================
+
+enum VenueType {
+  AUDITORIUM
+  CLASSROOM
+  LAB
+  SEMINAR_HALL
+  OPEN_GROUND
+  SPORTS_COMPLEX
+  MEETING_ROOM
+  OTHER
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  CANCELLED
+}
+
+enum ResourceStatus {
+  AVAILABLE
+  IN_USE
+  UNDER_MAINTENANCE
+  RETIRED
+}
+
+enum InventoryMovementType {
+  CHECKOUT
+  CHECKIN
+  MAINTENANCE
+  RELOCATION
+  AUDIT_ADJUSTMENT
+}
+
+model Venue {
+  id           String       @id @default(uuid()) @db.Uuid
+  universityId String       @map("university_id") @db.Uuid
+  campusId     String       @map("campus_id") @db.Uuid
+  name         String       @db.VarChar(255)
+  code         String       @db.VarChar(50)
+  venueType    VenueType    @default(AUDITORIUM) @map("venue_type")
+  building     String?      @db.VarChar(100)
+  floor        String?      @db.VarChar(50)
+  capacity     Int
+  facilities   Json?
+  isBookable   Boolean      @default(true) @map("is_bookable")
+  status       CommonStatus @default(ACTIVE)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  deletedAt    DateTime?    @map("deleted_at")
+
+  university University     @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  campus     Campus         @relation(fields: [universityId, campusId], references: [universityId, id], onDelete: Cascade)
+  bookings   VenueBooking[]
+
+  @@unique([campusId, code])
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([campusId])
+  @@map("venues")
+}
+
+model VenueBooking {
+  id                   String        @id @default(uuid()) @db.Uuid
+  universityId         String        @map("university_id") @db.Uuid
+  eventId              String        @map("event_id") @db.Uuid
+  venueId              String        @map("venue_id") @db.Uuid
+  bookedByMembershipId String        @map("booked_by_membership_id") @db.Uuid
+  startTime            DateTime      @map("start_time")
+  endTime              DateTime      @map("end_time")
+  status               BookingStatus @default(PENDING)
+  purpose              String?       @db.VarChar(255)
+  setupNotes           String?       @map("setup_notes") @db.Text
+  createdAt            DateTime      @default(now()) @map("created_at")
+  updatedAt            DateTime      @updatedAt @map("updated_at")
+
+  university       University           @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event            Event                @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  venue            Venue                @relation(fields: [universityId, venueId], references: [universityId, id], onDelete: Cascade)
+  bookedBy         UniversityMembership @relation(fields: [universityId, bookedByMembershipId], references: [universityId, id], onDelete: Restrict)
+  approvalSubjects ApprovalSubject[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@index([venueId])
+  @@index([venueId, startTime, endTime])
+  @@map("venue_bookings")
+}
+
+model ResourceCategory {
+  id           String   @id @default(uuid()) @db.Uuid
+  universityId String   @map("university_id") @db.Uuid
+  name         String   @db.VarChar(100)
+  code         String   @db.VarChar(50)
+  description  String?  @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  resources  Resource[]
+
+  @@unique([universityId, code])
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@map("resource_categories")
+}
+
+model Resource {
+  id           String         @id @default(uuid()) @db.Uuid
+  universityId String         @map("university_id") @db.Uuid
+  campusId     String         @map("campus_id") @db.Uuid
+  categoryId   String         @map("category_id") @db.Uuid
+  name         String         @db.VarChar(255)
+  assetTag     String         @unique @map("asset_tag") @db.VarChar(100)
+  serialNumber String?        @map("serial_number") @db.VarChar(100)
+  quantity     Int            @default(1)
+  location     String?        @db.VarChar(255)
+  maintenanceQuantity Int     @default(0) @map("maintenance_quantity")
+  isBookable   Boolean        @default(true) @map("is_bookable")
+  status       ResourceStatus @default(AVAILABLE)
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  university University                  @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  campus     Campus                      @relation(fields: [universityId, campusId], references: [universityId, id], onDelete: Cascade)
+  category   ResourceCategory            @relation(fields: [universityId, categoryId], references: [universityId, id], onDelete: Restrict)
+  bookings   ResourceBooking[]
+  movements  ResourceInventoryMovement[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([campusId])
+  @@index([categoryId])
+  @@map("resources")
+}
+
+model ResourceBooking {
+  id                   String        @id @default(uuid()) @db.Uuid
+  universityId         String        @map("university_id") @db.Uuid
+  eventId              String        @map("event_id") @db.Uuid
+  resourceId           String        @map("resource_id") @db.Uuid
+  bookedByMembershipId String        @map("booked_by_membership_id") @db.Uuid
+  quantity             Int           @default(1)
+  checkedOutQuantity   Int           @default(0) @map("checked_out_quantity")
+  returnedQuantity     Int           @default(0) @map("returned_quantity")
+  startTime            DateTime      @map("start_time")
+  endTime              DateTime      @map("end_time")
+  status               BookingStatus @default(PENDING)
+  purpose              String?       @db.VarChar(255)
+  createdAt            DateTime      @default(now()) @map("created_at")
+  updatedAt            DateTime      @updatedAt @map("updated_at")
+
+  university       University                  @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event            Event                       @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  resource         Resource                    @relation(fields: [universityId, resourceId], references: [universityId, id], onDelete: Cascade)
+  bookedBy         UniversityMembership        @relation(fields: [universityId, bookedByMembershipId], references: [universityId, id], onDelete: Restrict)
+  approvalSubjects ApprovalSubject[]
+  movements        ResourceInventoryMovement[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@index([resourceId])
+  @@index([resourceId, startTime, endTime])
+  @@map("resource_bookings")
+}
+
+model ResourceInventoryMovement {
+  id                    String                @id @default(uuid()) @db.Uuid
+  resourceId            String                @map("resource_id") @db.Uuid
+  bookingId             String?               @map("booking_id") @db.Uuid
+  movementType          InventoryMovementType @map("movement_type")
+  quantity              Int
+  fromLocation          String?               @map("from_location") @db.VarChar(255)
+  toLocation            String?               @map("to_location") @db.VarChar(255)
+  handledByMembershipId String                @map("handled_by_membership_id") @db.Uuid
+  notes                 String?               @db.Text
+  createdAt             DateTime              @default(now()) @map("created_at")
+
+  resource  Resource             @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  booking   ResourceBooking?     @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  handledBy UniversityMembership @relation(fields: [handledByMembershipId], references: [id], onDelete: Restrict)
+
+  @@index([resourceId])
+  @@index([bookingId])
+  @@index([handledByMembershipId])
+  @@map("resource_inventory_movements")
+}
+
+// =============================================================
+// MODULE 08: REGISTRATION AND ATTENDANCE
+// =============================================================
+
+enum QuestionType {
+  TEXT
+  TEXTAREA
+  NUMBER
+  SINGLE_SELECT
+  MULTI_SELECT
+  FILE_UPLOAD
+  BOOLEAN
+}
+
+enum RegistrationStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  WAITLISTED
+  CANCELLED
+  REJECTED
+}
+
+enum TicketStatus {
+  ACTIVE
+  USED
+  CANCELLED
+  TRANSFERRED
+}
+
+enum WaitlistStatus {
+  WAITING
+  OFFERED
+  ACCEPTED
+  EXPIRED
+  CANCELLED
+}
+
+enum CheckInMethod {
+  QR_SCAN
+  MANUAL_SEARCH
+  RFID_NFC
+  FACIAL_RECOGNITION
+  CODE_ENTRY
+}
+
+enum AttendanceStatus {
+  ACTIVE
+  VOIDED
+}
+
+model RegistrationForm {
+  id                         String   @id @default(uuid()) @db.Uuid
+  universityId               String   @map("university_id") @db.Uuid
+  eventId                    String   @map("event_id") @db.Uuid
+  title                      String   @db.VarChar(255)
+  description                String?  @db.Text
+  isPublished                Boolean  @default(true) @map("is_published")
+  openAt                     DateTime @map("open_at")
+  closeAt                    DateTime @map("close_at")
+  maxRegistrations           Int?     @map("max_registrations")
+  isGroupRegistrationAllowed Boolean  @default(false) @map("is_group_registration_allowed")
+  minGroupSize               Int      @default(1) @map("min_group_size")
+  maxGroupSize               Int      @default(1) @map("max_group_size")
+  createdAt                  DateTime @default(now()) @map("created_at")
+  updatedAt                  DateTime @updatedAt @map("updated_at")
+
+  university    University             @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event         Event                  @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  questions     RegistrationQuestion[]
+  registrations Registration[]
+  waitlistEntries WaitlistEntry[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@map("registration_forms")
+}
+
+model RegistrationQuestion {
+  id                 String       @id @default(uuid()) @db.Uuid
+  registrationFormId String       @map("registration_form_id") @db.Uuid
+  questionText       String       @map("question_text") @db.Text
+  questionType       QuestionType @default(TEXT) @map("question_type")
+  isRequired         Boolean      @default(true) @map("is_required")
+  sequenceOrder      Int          @default(0) @map("sequence_order")
+  createdAt          DateTime     @default(now()) @map("created_at")
+  updatedAt          DateTime     @updatedAt @map("updated_at")
+
+  form    RegistrationForm     @relation(fields: [registrationFormId], references: [id], onDelete: Cascade)
+  options RegistrationOption[]
+  answers RegistrationAnswer[]
+
+  @@index([registrationFormId])
+  @@map("registration_questions")
+}
+
+model RegistrationOption {
+  id                     String   @id @default(uuid()) @db.Uuid
+  registrationQuestionId String   @map("registration_question_id") @db.Uuid
+  optionLabel            String   @map("option_label") @db.VarChar(255)
+  optionValue            String   @map("option_value") @db.VarChar(255)
+  sequenceOrder          Int      @default(0) @map("sequence_order")
+  createdAt              DateTime @default(now()) @map("created_at")
+
+  question RegistrationQuestion @relation(fields: [registrationQuestionId], references: [id], onDelete: Cascade)
+
+  @@index([registrationQuestionId])
+  @@map("registration_options")
+}
+
+model Registration {
+  id                     String             @id @default(uuid()) @db.Uuid
+  universityId           String             @map("university_id") @db.Uuid
+  eventId                String             @map("event_id") @db.Uuid
+  userId                 String?            @map("user_id") @db.Uuid
+  universityMembershipId String?            @map("university_membership_id") @db.Uuid
+  registrationFormId     String?            @map("registration_form_id") @db.Uuid
+  registrationNumber     String             @unique @map("registration_number") @db.VarChar(100)
+  status                 RegistrationStatus @default(CONFIRMED)
+  qrCode                 String?            @map("qr_code") @db.Text
+  createdAt              DateTime           @default(now()) @map("created_at")
+  updatedAt              DateTime           @updatedAt @map("updated_at")
+
+  university University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event                 @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  user       User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
+  membership UniversityMembership? @relation(fields: [universityId, universityMembershipId], references: [universityId, id], onDelete: SetNull)
+  form       RegistrationForm?     @relation(fields: [universityId, registrationFormId], references: [universityId, id], onDelete: SetNull)
+
+  answers           RegistrationAnswer[]
+  tickets           Ticket[]
+  waitlistEntries   WaitlistEntry[]
+  attendanceRecords AttendanceRecord[]
+  groupMembership   RegistrationGroupMember?
+  submissions       Submission[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@index([userId])
+  @@index([universityMembershipId])
+  @@map("registrations")
+}
+
+model RegistrationAnswer {
+  id                     String   @id @default(uuid()) @db.Uuid
+  registrationId         String   @map("registration_id") @db.Uuid
+  registrationQuestionId String   @map("registration_question_id") @db.Uuid
+  answerText             String?  @map("answer_text") @db.Text
+  answerJson             Json?    @map("answer_json")
+  createdAt              DateTime @default(now()) @map("created_at")
+
+  registration Registration         @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  question     RegistrationQuestion @relation(fields: [registrationQuestionId], references: [id], onDelete: Cascade)
+
+  @@unique([registrationId, registrationQuestionId])
+  @@index([registrationId])
+  @@index([registrationQuestionId])
+  @@map("registration_answers")
+}
+
+model Ticket {
+  id             String       @id @default(uuid()) @db.Uuid
+  registrationId String       @map("registration_id") @db.Uuid
+  ticketCode     String       @unique @map("ticket_code") @db.VarChar(100)
+  ticketTier     String       @default("GENERAL") @map("ticket_tier") @db.VarChar(50)
+  pricePaise     BigInt       @default(0) @map("price_paise")
+  status         TicketStatus @default(ACTIVE)
+  qrCodeUrl      String?      @map("qr_code_url") @db.Text
+  checkedInAt    DateTime?    @map("checked_in_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  registration      Registration       @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  attendanceRecords AttendanceRecord[]
+
+  @@index([registrationId])
+  @@map("tickets")
+}
+
+model WaitlistEntry {
+  id                     String         @id @default(uuid()) @db.Uuid
+  universityId           String         @map("university_id") @db.Uuid
+  eventId                String         @map("event_id") @db.Uuid
+  userId                 String?        @map("user_id") @db.Uuid
+  universityMembershipId String?        @map("university_membership_id") @db.Uuid
+  registrationId         String?        @map("registration_id") @db.Uuid
+  registrationFormId     String?        @map("registration_form_id") @db.Uuid
+  position               Int
+  status                 WaitlistStatus @default(WAITING)
+  offeredAt              DateTime?      @map("offered_at")
+  expiresAt              DateTime?      @map("expires_at")
+  createdAt              DateTime       @default(now()) @map("created_at")
+  updatedAt              DateTime       @updatedAt @map("updated_at")
+
+  university   University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event        Event                 @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  user         User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
+  membership   UniversityMembership? @relation(fields: [universityId, universityMembershipId], references: [universityId, id], onDelete: SetNull)
+  registration Registration?         @relation(fields: [registrationId], references: [id], onDelete: SetNull)
+  form         RegistrationForm?     @relation(fields: [universityId, registrationFormId], references: [universityId, id], onDelete: SetNull)
+
+  @@index([universityId])
+  @@index([eventId])
+  @@index([userId])
+  @@index([registrationId])
+  @@index([registrationFormId])
+  @@index([status])
+  @@map("waitlist_entries")
+}
+
+model AttendanceRecord {
+  id                        String           @id @default(uuid()) @db.Uuid
+  universityId              String           @map("university_id") @db.Uuid
+  eventId                   String           @map("event_id") @db.Uuid
+  eventSessionId            String?          @map("event_session_id") @db.Uuid
+  registrationId            String?          @map("registration_id") @db.Uuid
+  ticketId                  String?          @map("ticket_id") @db.Uuid
+  participantUserId         String?          @map("participant_user_id") @db.Uuid
+  checkedInByMembershipId   String           @map("checked_in_by_membership_id") @db.Uuid
+  checkInTime               DateTime         @default(now()) @map("check_in_time")
+  checkInMethod             CheckInMethod    @default(QR_SCAN) @map("check_in_method")
+  status                    AttendanceStatus @default(ACTIVE) @map("status")
+  locationNotes             String?          @map("location_notes") @db.VarChar(255)
+  invalidatedAt             DateTime?        @map("invalidated_at")
+  invalidationReason        String?          @map("invalidation_reason") @db.VarChar(255)
+  invalidatedByMembershipId String?          @map("invalidated_by_membership_id") @db.Uuid
+  createdAt                 DateTime         @default(now()) @map("created_at")
+
+  university    University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event         Event                 @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  eventSession  EventSession?         @relation(fields: [eventSessionId], references: [id], onDelete: SetNull)
+  registration  Registration?         @relation(fields: [universityId, registrationId], references: [universityId, id], onDelete: SetNull)
+  ticket        Ticket?               @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  participant   User?                 @relation(fields: [participantUserId], references: [id], onDelete: SetNull)
+  checkedInBy   UniversityMembership  @relation("AttendanceChecker", fields: [universityId, checkedInByMembershipId], references: [universityId, id], onDelete: Restrict)
+  invalidatedBy UniversityMembership? @relation("AttendanceInvalidator", fields: [universityId, invalidatedByMembershipId], references: [universityId, id], onDelete: SetNull)
+
+  @@index([universityId])
+  @@index([eventId])
+  @@index([eventSessionId])
+  @@index([registrationId])
+  @@index([ticketId])
+  @@index([participantUserId])
+  @@index([status])
+  @@map("attendance_records")
+}
+
+model RegistrationGroup {
+  id                 String   @id @default(uuid()) @db.Uuid
+  universityId       String   @map("university_id") @db.Uuid
+  eventId            String   @map("event_id") @db.Uuid
+  name               String   @db.VarChar(255)
+  joinCode           String   @unique @map("join_code") @db.VarChar(50)
+  leaderMembershipId String?  @map("leader_membership_id") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  university  University                @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event       Event                     @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  leader      UniversityMembership?     @relation("GroupLeader", fields: [universityId, leaderMembershipId], references: [universityId, id], onDelete: SetNull)
+  members     RegistrationGroupMember[]
+  submissions Submission[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@map("registration_groups")
+}
+
+model RegistrationGroupMember {
+  id                  String   @id @default(uuid()) @db.Uuid
+  registrationGroupId String   @map("registration_group_id") @db.Uuid
+  registrationId      String   @unique @map("registration_id") @db.Uuid
+  role                String   @default("MEMBER") @db.VarChar(50)
+  joinedAt            DateTime @default(now()) @map("joined_at")
+
+  group        RegistrationGroup @relation(fields: [registrationGroupId], references: [id], onDelete: Cascade)
+  registration Registration      @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  @@index([registrationGroupId])
+  @@map("registration_group_members")
+}
+
+// =============================================================
+// MODULE 09: COMMUNICATION AND NOTIFICATIONS
+// =============================================================
+
+enum AnnouncementAudience {
+  ALL
+  STUDENTS
+  FACULTY
+  EVENT_REGISTRANTS
+  CLUB_MEMBERS
+  COMMITTEE_MEMBERS
+}
+
+enum AnnouncementPriority {
+  LOW
+  NORMAL
+  HIGH
+  CRITICAL
+}
+
+enum DeliveryChannel {
+  IN_APP
+  EMAIL
+  WHATSAPP
+  SLACK
+  TELEGRAM
+  SMS
+  PUSH
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  DELIVERED
+  FAILED
+  RETRYING
+}
+
+enum NotificationType {
+  GENERAL
+  EVENT_UPDATE
+  TASK_ASSIGNED
+  APPROVAL_REQUIRED
+  APPROVAL_RESULT
+  SYSTEM_ALERT
+}
+
+model Announcement {
+  id                    String               @id @default(uuid()) @db.Uuid
+  universityId          String               @map("university_id") @db.Uuid
+  eventId               String?              @map("event_id") @db.Uuid
+  templateId            String?              @map("template_id") @db.Uuid
+  title                 String               @db.VarChar(255)
+  content               String               @db.Text
+  targetAudience        AnnouncementAudience @default(ALL) @map("target_audience")
+  priority              AnnouncementPriority @default(NORMAL)
+  publishedAt           DateTime?            @map("published_at")
+  createdByMembershipId String               @map("created_by_membership_id") @db.Uuid
+  createdAt             DateTime             @default(now()) @map("created_at")
+  updatedAt             DateTime             @updatedAt @map("updated_at")
+
+  university University             @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event?                 @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: SetNull)
+  template   MessageTemplate?       @relation(fields: [universityId, templateId], references: [universityId, id], onDelete: SetNull)
+  author     UniversityMembership   @relation("AnnouncementAuthor", fields: [universityId, createdByMembershipId], references: [universityId, id], onDelete: Restrict)
+  deliveries AnnouncementDelivery[]
+
+  @@index([universityId])
+  @@index([eventId])
+  @@index([targetAudience])
+  @@map("announcements")
+}
+
+model AnnouncementDelivery {
+  id              String          @id @default(uuid()) @db.Uuid
+  announcementId  String          @map("announcement_id") @db.Uuid
+  recipientUserId String          @map("recipient_user_id") @db.Uuid
+  channel         DeliveryChannel @default(IN_APP)
+  status          DeliveryStatus  @default(PENDING)
+  retryCount      Int             @default(0) @map("retry_count")
+  sentAt          DateTime?       @map("sent_at")
+  deliveredAt     DateTime?       @map("delivered_at")
+  failedAt        DateTime?       @map("failed_at")
+  errorMessage    String?         @map("error_message") @db.Text
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  recipient    User         @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+
+  @@index([announcementId])
+  @@index([recipientUserId])
+  @@index([channel, status])
+  @@map("announcement_deliveries")
+}
+
+model Notification {
+  id               String           @id @default(uuid()) @db.Uuid
+  userId           String           @map("user_id") @db.Uuid
+  title            String           @db.VarChar(255)
+  message          String           @db.Text
+  notificationType NotificationType @default(GENERAL) @map("notification_type")
+  actionUrl        String?          @map("action_url") @db.VarChar(500)
+  metadata         Json?
+  isRead           Boolean          @default(false) @map("is_read")
+  readAt           DateTime?        @map("read_at")
+  createdAt        DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isRead])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id                   String          @id @default(uuid()) @db.Uuid
+  userId               String          @map("user_id") @db.Uuid
+  channel              DeliveryChannel
+  eventReminders       Boolean         @default(true) @map("event_reminders")
+  taskUpdates          Boolean         @default(true) @map("task_updates")
+  approvalRequests     Boolean         @default(true) @map("approval_requests")
+  generalAnnouncements Boolean         @default(true) @map("general_announcements")
+  updatedAt            DateTime        @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, channel])
+  @@index([userId])
+  @@map("notification_preferences")
+}
+
+model MessageTemplate {
+  id           String          @id @default(uuid()) @db.Uuid
+  universityId String          @map("university_id") @db.Uuid
+  templateKey  String          @map("template_key") @db.VarChar(100)
+  title        String          @db.VarChar(255)
+  body         String          @db.Text
+  channel      DeliveryChannel @default(IN_APP)
+  variables    Json?
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+
+  university    University     @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  announcements Announcement[]
+
+  @@unique([universityId, templateKey])
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@map("message_templates")
+}
+
+// =============================================================
+// MODULE 10: LIVE EVENT OPERATIONS
+// =============================================================
+
+enum ReadinessStatus {
+  DRAFT
+  IN_PROGRESS
+  READY
+  BLOCKED
+  COMPLETED
+}
+
+enum IncidentSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum IncidentStatus {
+  OPEN
+  INVESTIGATING
+  MITIGATED
+  RESOLVED
+  CLOSED
+}
+
+enum LiveUpdateType {
+  GENERAL
+  DELAY
+  VENUE_CHANGE
+  EMERGENCY
+  ANNOUNCEMENT
+  RESULTS
+}
+
+model EventReadinessChecklist {
+  id           String          @id @default(uuid()) @db.Uuid
+  universityId String          @map("university_id") @db.Uuid
+  eventId      String          @map("event_id") @db.Uuid
+  name         String          @db.VarChar(255)
+  status       ReadinessStatus @default(IN_PROGRESS)
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+
+  university University           @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event                @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  items      EventReadinessItem[]
+
+  @@index([universityId])
+  @@index([eventId])
+  @@map("event_readiness_checklists")
+}
+
+model EventReadinessItem {
+  id                     String    @id @default(uuid()) @db.Uuid
+  checklistId            String    @map("checklist_id") @db.Uuid
+  title                  String    @db.VarChar(255)
+  description            String?   @db.Text
+  category               String?   @db.VarChar(100)
+  isMandatory            Boolean   @default(true) @map("is_mandatory")
+  isCompleted            Boolean   @default(false) @map("is_completed")
+  verifiedByMembershipId String?   @map("verified_by_membership_id") @db.Uuid
+  verifiedAt             DateTime? @map("verified_at")
+  createdAt              DateTime  @default(now()) @map("created_at")
+  updatedAt              DateTime  @updatedAt @map("updated_at")
+
+  checklist  EventReadinessChecklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+  verifiedBy UniversityMembership?   @relation(fields: [verifiedByMembershipId], references: [id], onDelete: SetNull)
+
+  @@index([checklistId])
+  @@index([verifiedByMembershipId])
+  @@map("event_readiness_items")
+}
+
+model Incident {
+  id                     String           @id @default(uuid()) @db.Uuid
+  universityId           String           @map("university_id") @db.Uuid
+  eventId                String           @map("event_id") @db.Uuid
+  reportedByMembershipId String           @map("reported_by_membership_id") @db.Uuid
+  title                  String           @db.VarChar(255)
+  description            String           @db.Text
+  severity               IncidentSeverity @default(MEDIUM)
+  status                 IncidentStatus   @default(OPEN)
+  resolvedAt             DateTime?        @map("resolved_at")
+  createdAt              DateTime         @default(now()) @map("created_at")
+  updatedAt              DateTime         @updatedAt @map("updated_at")
+
+  university University           @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event                @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  reporter   UniversityMembership @relation("IncidentReporter", fields: [universityId, reportedByMembershipId], references: [universityId, id], onDelete: Restrict)
+  updates    IncidentUpdate[]
+
+  @@index([universityId])
+  @@index([eventId])
+  @@index([reportedByMembershipId])
+  @@index([severity])
+  @@index([status])
+  @@map("incidents")
+}
+
+model IncidentUpdate {
+  id                    String          @id @default(uuid()) @db.Uuid
+  incidentId            String          @map("incident_id") @db.Uuid
+  updatedByMembershipId String          @map("updated_by_membership_id") @db.Uuid
+  updateNotes           String          @map("update_notes") @db.Text
+  previousStatus        IncidentStatus? @map("previous_status")
+  newStatus             IncidentStatus  @map("new_status")
+  createdAt             DateTime        @default(now()) @map("created_at")
+
+  incident  Incident             @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  updatedBy UniversityMembership @relation("IncidentUpdater", fields: [updatedByMembershipId], references: [id], onDelete: Restrict)
+
+  @@index([incidentId])
+  @@index([updatedByMembershipId])
+  @@map("incident_updates")
+}
+
+model EventStatusUpdate {
+  id                 String         @id @default(uuid()) @db.Uuid
+  universityId       String         @map("university_id") @db.Uuid
+  eventId            String         @map("event_id") @db.Uuid
+  authorMembershipId String         @map("author_membership_id") @db.Uuid
+  title              String         @db.VarChar(255)
+  message            String         @db.Text
+  updateType         LiveUpdateType @default(GENERAL) @map("update_type")
+  createdAt          DateTime       @default(now()) @map("created_at")
+
+  university University           @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event                @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  author     UniversityMembership @relation("StatusUpdateAuthor", fields: [universityId, authorMembershipId], references: [universityId, id], onDelete: Restrict)
+
+  @@index([universityId])
+  @@index([eventId])
+  @@index([createdAt])
+  @@map("event_status_updates")
+}
+
+// =============================================================
+// MODULE 11: JUDGING AND RESULTS
+// =============================================================
+
+enum SubmissionStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  SCORED
+  DISQUALIFIED
+}
+
+model JudgingRubric {
+  id           String   @id @default(uuid()) @db.Uuid
+  universityId String   @map("university_id") @db.Uuid
+  eventId      String   @map("event_id") @db.Uuid
+  name         String   @db.VarChar(255)
+  description  String?  @db.Text
+  maxScore     Float    @default(100.0) @map("max_score")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  university  University        @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event       Event             @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  criteria    RubricCriterion[]
+  assignments JudgeAssignment[]
+  scores      Score[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@map("judging_rubrics")
+}
+
+model RubricCriterion {
+  id            String   @id @default(uuid()) @db.Uuid
+  rubricId      String   @map("rubric_id") @db.Uuid
+  name          String   @db.VarChar(255)
+  description   String?  @db.Text
+  maxPoints     Float    @map("max_points")
+  weight        Float    @default(1.0)
+  sequenceOrder Int      @default(0) @map("sequence_order")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  rubric     JudgingRubric @relation(fields: [rubricId], references: [id], onDelete: Cascade)
+  scoreItems ScoreItem[]
+
+  @@index([rubricId])
+  @@map("rubric_criteria")
+}
+
+model JudgeAssignment {
+  id                String       @id @default(uuid()) @db.Uuid
+  universityId      String       @map("university_id") @db.Uuid
+  eventId           String       @map("event_id") @db.Uuid
+  judgeMembershipId String       @map("judge_membership_id") @db.Uuid
+  rubricId          String?      @map("rubric_id") @db.Uuid
+  trackOrCategory   String?      @map("track_or_category") @db.VarChar(100)
+  status            CommonStatus @default(ACTIVE)
+  createdAt         DateTime     @default(now()) @map("created_at")
+  updatedAt         DateTime     @updatedAt @map("updated_at")
+
+  university University           @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event                @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  judge      UniversityMembership @relation(fields: [universityId, judgeMembershipId], references: [universityId, id], onDelete: Cascade)
+  rubric     JudgingRubric?       @relation(fields: [universityId, rubricId], references: [universityId, id], onDelete: SetNull)
+  scores     Score[]
+
+  @@unique([eventId, judgeMembershipId])
+  @@index([universityId])
+  @@index([eventId])
+  @@index([judgeMembershipId])
+  @@map("judge_assignments")
+}
+
+model Submission {
+  id                  String           @id @default(uuid()) @db.Uuid
+  universityId        String           @map("university_id") @db.Uuid
+  eventId             String           @map("event_id") @db.Uuid
+  registrationId      String?          @map("registration_id") @db.Uuid
+  teamId              String?          @map("team_id") @db.Uuid
+  registrationGroupId String?          @map("registration_group_id") @db.Uuid
+  title               String           @db.VarChar(255)
+  abstract            String?          @db.Text
+  repositoryUrl       String?          @map("repository_url") @db.VarChar(500)
+  liveDemoUrl         String?          @map("live_demo_url") @db.VarChar(500)
+  videoUrl            String?          @map("video_url") @db.VarChar(500)
+  status              SubmissionStatus @default(SUBMITTED)
+  submittedAt         DateTime         @default(now()) @map("submitted_at")
+  createdAt           DateTime         @default(now()) @map("created_at")
+  updatedAt           DateTime         @updatedAt @map("updated_at")
+
+  university   University         @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event        Event              @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  registration Registration?      @relation(fields: [universityId, registrationId], references: [universityId, id], onDelete: SetNull)
+  team         Team?              @relation(fields: [universityId, teamId], references: [universityId, id], onDelete: SetNull)
+  group        RegistrationGroup? @relation(fields: [universityId, registrationGroupId], references: [universityId, id], onDelete: SetNull)
+
+  files   SubmissionFile[]
+  scores  Score[]
+  results Result[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([eventId])
+  @@index([registrationId])
+  @@index([teamId])
+  @@index([registrationGroupId])
+  @@map("submissions")
+}
+
+model SubmissionFile {
+  id           String   @id @default(uuid()) @db.Uuid
+  submissionId String   @map("submission_id") @db.Uuid
+  fileId       String?  @map("file_id") @db.Uuid
+  fileName     String   @map("file_name") @db.VarChar(255)
+  fileUrl      String   @map("file_url") @db.Text
+  fileType     String?  @map("file_type") @db.VarChar(100)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  file       File?      @relation("SubmissionAttachmentFile", fields: [fileId], references: [id], onDelete: SetNull)
+
+  @@index([submissionId])
+  @@index([fileId])
+  @@map("submission_files")
+}
+
+model Score {
+  id                String    @id @default(uuid()) @db.Uuid
+  rubricId          String    @map("rubric_id") @db.Uuid
+  judgeAssignmentId String    @map("judge_assignment_id") @db.Uuid
+  submissionId      String    @map("submission_id") @db.Uuid
+  totalScore        Float     @default(0.0) @map("total_score")
+  feedback          String?   @db.Text
+  isFinalized       Boolean   @default(false) @map("is_finalized")
+  submittedAt       DateTime? @map("submitted_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  rubric     JudgingRubric   @relation(fields: [rubricId], references: [id], onDelete: Cascade)
+  assignment JudgeAssignment @relation(fields: [judgeAssignmentId], references: [id], onDelete: Cascade)
+  submission Submission      @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  items      ScoreItem[]
+
+  @@unique([judgeAssignmentId, submissionId])
+  @@index([rubricId])
+  @@index([judgeAssignmentId])
+  @@index([submissionId])
+  @@map("scores")
+}
+
+model ScoreItem {
+  id                String   @id @default(uuid()) @db.Uuid
+  scoreId           String   @map("score_id") @db.Uuid
+  rubricCriterionId String   @map("rubric_criterion_id") @db.Uuid
+  pointsAwarded     Float    @map("points_awarded")
+  comments          String?  @db.Text
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  score     Score           @relation(fields: [scoreId], references: [id], onDelete: Cascade)
+  criterion RubricCriterion @relation(fields: [rubricCriterionId], references: [id], onDelete: Cascade)
+
+  @@unique([scoreId, rubricCriterionId])
+  @@index([scoreId])
+  @@index([rubricCriterionId])
+  @@map("score_items")
+}
+
+model Result {
+  id           String    @id @default(uuid()) @db.Uuid
+  universityId String    @map("university_id") @db.Uuid
+  eventId      String    @map("event_id") @db.Uuid
+  submissionId String    @map("submission_id") @db.Uuid
+  rank         Int?
+  awardTitle   String    @map("award_title") @db.VarChar(100)
+  prizePaise   BigInt    @default(0) @map("prize_paise")
+  announcedAt  DateTime? @map("announced_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event      @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  submission Submission @relation(fields: [universityId, submissionId], references: [universityId, id], onDelete: Cascade)
+
+  @@index([universityId])
+  @@index([eventId])
+  @@index([submissionId])
+  @@map("results")
+}
+
+// =============================================================
+// MODULE 12: POST-EVENT MANAGEMENT
+// =============================================================
+
+enum FeedbackQuestionType {
+  RATING
+  TEXT
+  MULTIPLE_CHOICE
+  NPS
+}
+
+enum ReportStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SettlementStatus {
+  DRAFT
+  IN_REVIEW
+  SETTLED
+  DISPUTED
+}
+
+model CertificateTemplate {
+  id               String       @id @default(uuid()) @db.Uuid
+  universityId     String       @map("university_id") @db.Uuid
+  name             String       @db.VarChar(255)
+  description      String?      @db.Text
+  layoutConfig     Json         @map("layout_config")
+  backgroundFileId String?      @map("background_file_id") @db.Uuid
+  status           CommonStatus @default(ACTIVE)
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  university     University    @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  backgroundFile File?         @relation("CertificateBackgroundFile", fields: [backgroundFileId], references: [id], onDelete: SetNull)
+  certificates   Certificate[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@map("certificate_templates")
+}
+
+model Certificate {
+  id                    String    @id @default(uuid()) @db.Uuid
+  universityId          String    @map("university_id") @db.Uuid
+  eventId               String    @map("event_id") @db.Uuid
+  certificateTemplateId String    @map("certificate_template_id") @db.Uuid
+  recipientUserId       String?   @map("recipient_user_id") @db.Uuid
+  recipientMembershipId String?   @map("recipient_membership_id") @db.Uuid
+  recipientName         String    @map("recipient_name") @db.VarChar(255)
+  certificateNumber     String    @unique @map("certificate_number") @db.VarChar(100)
+  certificateType       String    @default("PARTICIPATION") @map("certificate_type") @db.VarChar(50)
+  status                String    @default("ISSUED") @db.VarChar(50)
+  verificationToken     String?   @unique @map("verification_token") @db.VarChar(255)
+  revokedAt             DateTime? @map("revoked_at")
+  revocationReason      String?   @map("revocation_reason") @db.Text
+  revokedByMembershipId String?   @map("revoked_by_membership_id") @db.Uuid
+  issueDate             DateTime  @default(now()) @map("issue_date")
+  fileId                String?   @map("file_id") @db.Uuid
+  fileUrl               String?   @map("file_url") @db.Text
+  qrVerificationUrl     String?   @map("qr_verification_url") @db.VarChar(500)
+  metadata              Json?
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  university University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event                 @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  template   CertificateTemplate   @relation(fields: [universityId, certificateTemplateId], references: [universityId, id], onDelete: Restrict)
+  user       User?                 @relation(fields: [recipientUserId], references: [id], onDelete: SetNull)
+  membership UniversityMembership? @relation("CertificateRecipient", fields: [universityId, recipientMembershipId], references: [universityId, id], onDelete: SetNull)
+  file       File?                 @relation("IssuedCertificateFile", fields: [fileId], references: [id], onDelete: SetNull)
+
+  @@index([universityId])
+  @@index([eventId])
+  @@index([certificateTemplateId])
+  @@index([recipientUserId])
+  @@index([recipientMembershipId])
+  @@index([certificateType])
+  @@index([status])
+  @@map("certificates")
+}
+
+model FeedbackForm {
+  id            String    @id @default(uuid()) @db.Uuid
+  universityId  String    @map("university_id") @db.Uuid
+  eventId       String    @map("event_id") @db.Uuid
+  title         String    @db.VarChar(255)
+  description   String?   @db.Text
+  isActive      Boolean   @default(true) @map("is_active")
+  isPublished   Boolean   @default(false) @map("is_published")
+  isAnonymous   Boolean   @default(false) @map("is_anonymous")
+  allowMultiple Boolean   @default(false) @map("allow_multiple")
+  publishedAt   DateTime? @map("published_at")
+  closedAt      DateTime? @map("closed_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  university University         @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event              @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  questions  FeedbackQuestion[]
+  responses  FeedbackResponse[]
+
+  @@index([universityId])
+  @@index([eventId])
+  @@map("feedback_forms")
+}
+
+model FeedbackQuestion {
+  id             String               @id @default(uuid()) @db.Uuid
+  feedbackFormId String               @map("feedback_form_id") @db.Uuid
+  questionText   String               @map("question_text") @db.VarChar(500)
+  questionType   FeedbackQuestionType @default(RATING) @map("question_type")
+  isRequired     Boolean              @default(true) @map("is_required")
+  sequenceOrder  Int                  @default(0) @map("sequence_order")
+  options        Json?
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+
+  form    FeedbackForm     @relation(fields: [feedbackFormId], references: [id], onDelete: Cascade)
+  answers FeedbackAnswer[]
+
+  @@index([feedbackFormId])
+  @@map("feedback_questions")
+}
+
+model FeedbackResponse {
+  id             String   @id @default(uuid()) @db.Uuid
+  feedbackFormId String   @map("feedback_form_id") @db.Uuid
+  userId         String?  @map("user_id") @db.Uuid
+  sentimentScore Float?   @map("sentiment_score")
+  submittedAt    DateTime @default(now()) @map("submitted_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  form    FeedbackForm     @relation(fields: [feedbackFormId], references: [id], onDelete: Cascade)
+  user    User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  answers FeedbackAnswer[]
+
+  @@index([feedbackFormId])
+  @@index([userId])
+  @@map("feedback_responses")
+}
+
+model FeedbackAnswer {
+  id                 String   @id @default(uuid()) @db.Uuid
+  feedbackResponseId String   @map("feedback_response_id") @db.Uuid
+  feedbackQuestionId String   @map("feedback_question_id") @db.Uuid
+  answerText         String?  @map("answer_text") @db.Text
+  ratingValue        Float?   @map("rating_value")
+  selectedOptions    Json?    @map("selected_options")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  response FeedbackResponse @relation(fields: [feedbackResponseId], references: [id], onDelete: Cascade)
+  question FeedbackQuestion @relation(fields: [feedbackQuestionId], references: [id], onDelete: Cascade)
+
+  @@unique([feedbackResponseId, feedbackQuestionId])
+  @@index([feedbackResponseId])
+  @@index([feedbackQuestionId])
+  @@map("feedback_answers")
+}
+
+model EventReport {
+  id                      String       @id @default(uuid()) @db.Uuid
+  universityId            String       @map("university_id") @db.Uuid
+  eventId                 String       @map("event_id") @db.Uuid
+  generatedByMembershipId String?      @map("generated_by_membership_id") @db.Uuid
+  publishedByMembershipId String?      @map("published_by_membership_id") @db.Uuid
+  summary                 String       @db.Text
+  participantCount        Int          @default(0) @map("participant_count")
+  financialSummary        Json?        @map("financial_summary")
+  challenges              String?      @db.Text
+  recommendations         String?      @db.Text
+  status                  ReportStatus @default(DRAFT)
+  version                 Int          @default(1)
+  sourceSnapshot          Json?        @map("source_snapshot")
+  publishedAt             DateTime?    @map("published_at")
+  createdAt               DateTime     @default(now()) @map("created_at")
+  updatedAt               DateTime     @updatedAt @map("updated_at")
+
+  university  University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event       Event                 @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  generatedBy UniversityMembership? @relation("ReportGenerator", fields: [universityId, generatedByMembershipId], references: [universityId, id], onDelete: SetNull)
+  publishedBy UniversityMembership? @relation("ReportPublisher", fields: [universityId, publishedByMembershipId], references: [universityId, id], onDelete: SetNull)
+
+  @@index([universityId])
+  @@index([eventId])
+  @@index([generatedByMembershipId])
+  @@index([publishedByMembershipId])
+  @@map("event_reports")
+}
+
+model EventMetric {
+  id           String   @id @default(uuid()) @db.Uuid
+  universityId String   @map("university_id") @db.Uuid
+  eventId      String   @map("event_id") @db.Uuid
+  metricKey    String   @map("metric_key") @db.VarChar(100)
+  metricValue  Float    @map("metric_value")
+  metricType   String?  @map("metric_type") @db.VarChar(50)
+  calculatedAt DateTime @default(now()) @map("calculated_at")
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event      @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+
+  @@unique([eventId, metricKey])
+  @@index([universityId])
+  @@index([eventId])
+  @@map("event_metrics")
+}
+
+model EventSettlement {
+  id                     String           @id @default(uuid()) @db.Uuid
+  universityId           String           @map("university_id") @db.Uuid
+  eventId                String           @unique @map("event_id") @db.Uuid
+  settledByMembershipId  String?          @map("settled_by_membership_id") @db.Uuid
+  disputedByMembershipId String?          @map("disputed_by_membership_id") @db.Uuid
+  totalIncomePaise       BigInt           @default(0) @map("total_income_paise")
+  totalExpensePaise      BigInt           @default(0) @map("total_expense_paise")
+  netBalancePaise        BigInt           @default(0) @map("net_balance_paise")
+  settlementStatus       SettlementStatus @default(DRAFT) @map("settlement_status")
+  version                Int              @default(1)
+  settledAt              DateTime?        @map("settled_at")
+  disputedAt             DateTime?        @map("disputed_at")
+  disputeReason          String?          @map("dispute_reason") @db.Text
+  notes                  String?          @db.Text
+  reconciliationSnapshot Json?            @map("reconciliation_snapshot")
+  createdAt              DateTime         @default(now()) @map("created_at")
+  updatedAt              DateTime         @updatedAt @map("updated_at")
+
+  university University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event                 @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: Cascade)
+  settledBy  UniversityMembership? @relation("SettlementOfficer", fields: [universityId, settledByMembershipId], references: [universityId, id], onDelete: SetNull)
+  disputedBy UniversityMembership? @relation("SettlementDisputer", fields: [universityId, disputedByMembershipId], references: [universityId, id], onDelete: SetNull)
+
+  @@unique([universityId, eventId])
+  @@index([universityId])
+  @@index([settledByMembershipId])
+  @@index([disputedByMembershipId])
+  @@map("event_settlements")
+}
+
+// =============================================================
+// MODULE 13: AI AGENT, WEB CHAT CONVERSATIONS & WORKFLOW ENGINE
+// =============================================================
+
+enum ChannelType {
+  WEB
+  API
+  WHATSAPP
+  SLACK
+  TELEGRAM
+  INTERNAL
+}
+
+enum MessageSenderType {
+  USER
+  AGENT
+  SYSTEM
+  TOOL
+}
+
+enum AgentRunTriggerType {
+  USER_MESSAGE
+  CONFIRMATION_CALLBACK
+  WORKFLOW
+  AUTOMATION
+  SCHEDULE
+}
+
+enum AgentRunStatus {
+  PENDING
+  RUNNING
+  AWAITING_CONFIRMATION
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum RiskTier {
+  T0
+  T1
+  T2
+  T3
+}
+
+enum ConfirmationStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  EXPIRED
+}
+
+enum MemoryScope {
+  TENANT
+  EVENT
+  USER
+}
+
+enum PlanStatus {
+  DRAFT
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  REVISED
+}
+
+enum StepStatus {
+  PENDING
+  RUNNING
+  AWAITING_CONFIRMATION
+  COMPLETED
+  FAILED
+  SKIPPED
+}
+
+enum WorkflowTriggerType {
+  EVENT_CREATED
+  PROPOSAL_SUBMITTED
+  REGISTRATION_RECEIVED
+  INCIDENT_REPORTED
+  SCHEDULE_CRON
+  MANUAL
+}
+
+enum WorkflowInstanceStatus {
+  PENDING
+  RUNNING
+  PAUSED
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum AutomationRunStatus {
+  SUCCESS
+  FAILED
+  SKIPPED
+}
+
+model Conversation {
+  id                 String       @id @default(uuid()) @db.Uuid
+  universityId       String       @map("university_id") @db.Uuid
+  activeMembershipId String?      @map("active_membership_id") @db.Uuid
+  eventId            String?      @map("event_id") @db.Uuid
+  title              String?      @db.VarChar(255)
+  channelType        ChannelType  @default(WEB) @map("channel_type")
+  externalChatId     String?      @map("external_chat_id") @db.VarChar(255)
+  rollingSummary     String?      @map("rolling_summary") @db.Text
+  isPinned           Boolean      @default(false) @map("is_pinned")
+  lastMessageAt      DateTime     @default(now()) @map("last_message_at")
+  status             CommonStatus @default(ACTIVE)
+  createdAt          DateTime     @default(now()) @map("created_at")
+  updatedAt          DateTime     @updatedAt @map("updated_at")
+
+  university       University                @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  activeMembership UniversityMembership?     @relation("ConversationActiveMembership", fields: [universityId, activeMembershipId], references: [universityId, id], onDelete: SetNull)
+  event            Event?                    @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: SetNull)
+  participants     ConversationParticipant[]
+  messages         Message[]
+  agentRuns        AgentRun[]
+  confirmations    AgentConfirmation[]
+
+  @@unique([universityId, id])
+  @@unique([channelType, externalChatId])
+  @@index([universityId])
+  @@index([activeMembershipId])
+  @@index([eventId])
+  @@index([lastMessageAt])
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  id                     String   @id @default(uuid()) @db.Uuid
+  conversationId         String   @map("conversation_id") @db.Uuid
+  userId                 String?  @map("user_id") @db.Uuid
+  universityMembershipId String?  @map("university_membership_id") @db.Uuid
+  role                   String   @default("USER") @db.VarChar(50)
+  joinedAt               DateTime @default(now()) @map("joined_at")
+
+  conversation Conversation          @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
+  membership   UniversityMembership? @relation(fields: [universityMembershipId], references: [id], onDelete: SetNull)
+
+  @@unique([conversationId, userId])
+  @@index([conversationId])
+  @@index([userId])
+  @@index([universityMembershipId])
+  @@map("conversation_participants")
+}
+
+model Message {
+  id                 String            @id @default(uuid()) @db.Uuid
+  conversationId     String            @map("conversation_id") @db.Uuid
+  replyToMessageId   String?           @map("reply_to_message_id") @db.Uuid
+  externalMessageId  String?           @map("external_message_id") @db.VarChar(255)
+  senderType         MessageSenderType @default(USER) @map("sender_type")
+  senderUserId       String?           @map("sender_user_id") @db.Uuid
+  senderMembershipId String?           @map("sender_membership_id") @db.Uuid
+  content            String            @db.Text
+  uiPayload          Json?             @map("ui_payload") // Renders interactive cards (Confirmation, Ticket QR, Budget Table) in Web Chat
+  messageMetadata    Json?             @map("message_metadata")
+  tokensUsed         Int?              @map("tokens_used")
+  createdAt          DateTime          @default(now()) @map("created_at")
+
+  conversation Conversation          @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  replyTo      Message?              @relation("MessageThreadReplies", fields: [replyToMessageId], references: [id], onDelete: SetNull)
+  replies      Message[]             @relation("MessageThreadReplies")
+  user         User?                 @relation(fields: [senderUserId], references: [id], onDelete: SetNull)
+  membership   UniversityMembership? @relation(fields: [senderMembershipId], references: [id], onDelete: SetNull)
+  attachments  MessageAttachment[]
+
+  @@index([conversationId, createdAt])
+  @@index([senderUserId])
+  @@index([senderMembershipId])
+  @@index([replyToMessageId])
+  @@map("messages")
+}
+
+model MessageAttachment {
+  id        String   @id @default(uuid()) @db.Uuid
+  messageId String   @map("message_id") @db.Uuid
+  fileId    String   @map("file_id") @db.Uuid
+  caption   String?  @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  file    File    @relation("ChatMessageAttachmentFile", fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, fileId])
+  @@index([messageId])
+  @@index([fileId])
+  @@map("message_attachments")
+}
+
+model AgentRun {
+  id                String              @id @default(uuid()) @db.Uuid
+  universityId      String              @map("university_id") @db.Uuid
+  conversationId    String?             @map("conversation_id") @db.Uuid
+  actorUserId       String?             @map("actor_user_id") @db.Uuid
+  actorMembershipId String?             @map("actor_membership_id") @db.Uuid
+  triggerType       AgentRunTriggerType @default(USER_MESSAGE) @map("trigger_type")
+  agentType         String              @map("agent_type") @db.VarChar(100)
+  modelName         String              @map("model_name") @db.VarChar(100)
+  promptVersion     String?             @map("prompt_version") @db.VarChar(50)
+  toolsetVersion    String?             @map("toolset_version") @db.VarChar(50)
+  status            AgentRunStatus      @default(PENDING)
+  promptTokens      Int?                @map("prompt_tokens")
+  completionTokens  Int?                @map("completion_tokens")
+  totalTokens       Int?                @map("total_tokens")
+  executionTimeMs   Int?                @map("execution_time_ms")
+  errorMessage      String?             @map("error_message") @db.Text
+  heartbeatAt       DateTime?           @map("heartbeat_at")
+  startedAt         DateTime?           @map("started_at")
+  completedAt       DateTime?           @map("completed_at")
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
+
+  university      University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  conversation    Conversation?         @relation(fields: [universityId, conversationId], references: [universityId, id], onDelete: SetNull)
+  actorUser       User?                 @relation("AgentRunActorUser", fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorMembership UniversityMembership? @relation("AgentRunActorMembership", fields: [universityId, actorMembershipId], references: [universityId, id], onDelete: SetNull)
+  plans           AgentPlan[]
+  toolExecutions  ToolExecution[]
+  confirmations   AgentConfirmation[]
+  auditLogs       AuditLog[]
+  statusHistories EntityStatusHistory[]
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([conversationId])
+  @@index([actorMembershipId])
+  @@index([agentType])
+  @@index([status])
+  @@map("agent_runs")
+}
+
+model AgentPlan {
+  id          String     @id @default(uuid()) @db.Uuid
+  agentRunId  String     @map("agent_run_id") @db.Uuid
+  goal        String     @db.Text
+  planSummary String?    @map("plan_summary") @db.Text
+  status      PlanStatus @default(DRAFT)
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  agentRun AgentRun        @relation(fields: [agentRunId], references: [id], onDelete: Cascade)
+  steps    AgentPlanStep[]
+
+  @@index([agentRunId])
+  @@map("agent_plans")
+}
+
+model AgentPlanStep {
+  id           String     @id @default(uuid()) @db.Uuid
+  agentPlanId  String     @map("agent_plan_id") @db.Uuid
+  stepNumber   Int        @map("step_number")
+  actionType   String     @map("action_type") @db.VarChar(100)
+  description  String     @db.Text
+  inputParams  Json?      @map("input_params")
+  outputResult Json?      @map("output_result")
+  status       StepStatus @default(PENDING)
+  executedAt   DateTime?  @map("executed_at")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  plan           AgentPlan           @relation(fields: [agentPlanId], references: [id], onDelete: Cascade)
+  toolExecutions ToolExecution[]
+  confirmations  AgentConfirmation[]
+
+  @@unique([agentPlanId, stepNumber])
+  @@index([agentPlanId])
+  @@map("agent_plan_steps")
+}
+
+model AgentConfirmation {
+  id                    String             @id @default(uuid()) @db.Uuid
+  universityId          String             @map("university_id") @db.Uuid
+  conversationId        String             @map("conversation_id") @db.Uuid
+  agentRunId            String             @map("agent_run_id") @db.Uuid
+  stepId                String?            @map("step_id") @db.Uuid
+  toolName              String             @map("tool_name") @db.VarChar(100)
+  riskTier              RiskTier           @map("risk_tier")
+  summary               Json               // Server-rendered summary shown in the Web Chat UI card
+  toolPayload           Json               @map("tool_payload")
+  payloadHash           String             @map("payload_hash") @db.VarChar(128)
+  confirmationToken     String             @unique @map("confirmation_token") @db.VarChar(255)
+  status                ConfirmationStatus @default(PENDING)
+  decidedByMembershipId String?            @map("decided_by_membership_id") @db.Uuid
+  decidedAt             DateTime?          @map("decided_at")
+  expiresAt             DateTime           @map("expires_at")
+  createdAt             DateTime           @default(now()) @map("created_at")
+
+  university     University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  conversation   Conversation          @relation(fields: [universityId, conversationId], references: [universityId, id], onDelete: Cascade)
+  agentRun       AgentRun              @relation(fields: [universityId, agentRunId], references: [universityId, id], onDelete: Cascade)
+  step           AgentPlanStep?        @relation(fields: [stepId], references: [id], onDelete: SetNull)
+  decidedBy      UniversityMembership? @relation("ConfirmationDecider", fields: [universityId, decidedByMembershipId], references: [universityId, id], onDelete: SetNull)
+  toolExecutions ToolExecution[]
+
+  @@index([universityId])
+  @@index([conversationId])
+  @@index([agentRunId])
+  @@index([status, expiresAt])
+  @@map("agent_confirmations")
+}
+
+model ToolExecution {
+  id             String    @id @default(uuid()) @db.Uuid
+  universityId   String    @map("university_id") @db.Uuid
+  agentRunId     String    @map("agent_run_id") @db.Uuid
+  stepId         String?   @map("step_id") @db.Uuid
+  confirmationId String?   @map("confirmation_id") @db.Uuid
+  idempotencyKey String    @unique @map("idempotency_key") @db.VarChar(255)
+  toolName       String    @map("tool_name") @db.VarChar(100)
+  riskTier       RiskTier  @default(T0) @map("risk_tier")
+  toolInput      Json      @map("tool_input")
+  toolOutput     Json?     @map("tool_output")
+  isSuccess      Boolean   @default(true) @map("is_success")
+  errorCode      String?   @map("error_code") @db.VarChar(100)
+  durationMs     Int?      @map("duration_ms")
+  executedAt     DateTime  @default(now()) @map("executed_at")
+
+  university   University         @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  agentRun     AgentRun           @relation(fields: [universityId, agentRunId], references: [universityId, id], onDelete: Cascade)
+  step         AgentPlanStep?     @relation(fields: [stepId], references: [id], onDelete: SetNull)
+  confirmation AgentConfirmation? @relation(fields: [confirmationId], references: [id], onDelete: SetNull)
+
+  @@index([universityId])
+  @@index([agentRunId])
+  @@index([stepId])
+  @@index([toolName])
+  @@map("tool_executions")
+}
+
+model AgentMemory {
+  id              String      @id @default(uuid()) @db.Uuid
+  universityId    String      @map("university_id") @db.Uuid
+  membershipId    String?     @map("membership_id") @db.Uuid
+  scope           MemoryScope @default(USER)
+  agentType       String      @map("agent_type") @db.VarChar(100)
+  entityType      String?     @map("entity_type") @db.VarChar(100)
+  entityId        String?     @map("entity_id") @db.Uuid
+  memoryKey       String      @map("memory_key") @db.VarChar(255)
+  memoryValue     String      @map("memory_value") @db.Text
+  confidenceScore Float?      @map("confidence_score")
+  expiresAt       DateTime?   @map("expires_at")
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  university University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  membership UniversityMembership? @relation(fields: [universityId, membershipId], references: [universityId, id], onDelete: Cascade)
+  sources    MemorySource[]
+
+  @@unique([universityId, scope, membershipId, agentType, memoryKey])
+  @@index([universityId])
+  @@index([membershipId])
+  @@index([agentType])
+  @@index([entityType, entityId])
+  @@map("agent_memories")
+}
+
+model MemorySource {
+  id            String   @id @default(uuid()) @db.Uuid
+  agentMemoryId String   @map("agent_memory_id") @db.Uuid
+  sourceType    String   @map("source_type") @db.VarChar(100)
+  sourceId      String?  @map("source_id") @db.VarChar(255)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  memory AgentMemory @relation(fields: [agentMemoryId], references: [id], onDelete: Cascade)
+
+  @@index([agentMemoryId])
+  @@map("memory_sources")
+}
+
+model TenantAiQuota {
+  id                  String   @id @default(uuid()) @db.Uuid
+  universityId        String   @unique @map("university_id") @db.Uuid
+  dailyTokenLimit     Int      @default(1000000) @map("daily_token_limit")
+  dailySpendCapPaise  BigInt   @default(500000) @map("daily_spend_cap_paise")
+  tokensUsedToday     Int      @default(0) @map("tokens_used_today")
+  spendTodayPaise     BigInt   @default(0) @map("spend_today_paise")
+  hardStopEnabled     Boolean  @default(true) @map("hard_stop_enabled")
+  quotaResetAt        DateTime @map("quota_reset_at")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+
+  @@map("tenant_ai_quotas")
+}
+
+model WorkflowDefinition {
+  id           String              @id @default(uuid()) @db.Uuid
+  universityId String              @map("university_id") @db.Uuid
+  name         String              @db.VarChar(255)
+  code         String              @db.VarChar(100)
+  description  String?             @db.Text
+  triggerType  WorkflowTriggerType @default(MANUAL) @map("trigger_type")
+  isActive     Boolean             @default(true) @map("is_active")
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+
+  university University        @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  versions   WorkflowVersion[]
+
+  @@unique([universityId, code])
+  @@index([universityId])
+  @@map("workflow_definitions")
+}
+
+model WorkflowVersion {
+  id                   String    @id @default(uuid()) @db.Uuid
+  workflowDefinitionId String    @map("workflow_definition_id") @db.Uuid
+  versionNumber        Int       @map("version_number")
+  definitionGraph      Json      @map("definition_graph")
+  isPublished          Boolean   @default(false) @map("is_published")
+  publishedAt          DateTime? @map("published_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  definition WorkflowDefinition @relation(fields: [workflowDefinitionId], references: [id], onDelete: Cascade)
+  instances  WorkflowInstance[]
+
+  @@unique([workflowDefinitionId, versionNumber])
+  @@index([workflowDefinitionId])
+  @@map("workflow_versions")
+}
+
+model WorkflowInstance {
+  id                String                 @id @default(uuid()) @db.Uuid
+  workflowVersionId String                 @map("workflow_version_id") @db.Uuid
+  universityId      String                 @map("university_id") @db.Uuid
+  triggerEntityType String?                @map("trigger_entity_type") @db.VarChar(100)
+  triggerEntityId   String?                @map("trigger_entity_id") @db.Uuid
+  status            WorkflowInstanceStatus @default(PENDING)
+  contextData       Json?                  @map("context_data")
+  startedAt         DateTime?              @map("started_at")
+  completedAt       DateTime?              @map("completed_at")
+  createdAt         DateTime               @default(now()) @map("created_at")
+  updatedAt         DateTime               @updatedAt @map("updated_at")
+
+  version    WorkflowVersion @relation(fields: [workflowVersionId], references: [id], onDelete: Cascade)
+  university University      @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  steps      WorkflowStep[]
+  events     WorkflowEvent[]
+
+  @@index([universityId])
+  @@index([workflowVersionId])
+  @@index([status])
+  @@index([triggerEntityType, triggerEntityId])
+  @@map("workflow_instances")
+}
+
+model WorkflowStep {
+  id                 String     @id @default(uuid()) @db.Uuid
+  workflowInstanceId String     @map("workflow_instance_id") @db.Uuid
+  stepKey            String     @map("step_key") @db.VarChar(100)
+  stepName           String     @map("step_name") @db.VarChar(255)
+  stepType           String     @map("step_type") @db.VarChar(50)
+  status             StepStatus @default(PENDING)
+  inputPayload       Json?      @map("input_payload")
+  outputPayload      Json?      @map("output_payload")
+  startedAt          DateTime?  @map("started_at")
+  completedAt        DateTime?  @map("completed_at")
+  errorMessage       String?    @map("error_message") @db.Text
+  createdAt          DateTime   @default(now()) @map("created_at")
+  updatedAt          DateTime   @updatedAt @map("updated_at")
+
+  instance WorkflowInstance @relation(fields: [workflowInstanceId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowInstanceId, stepKey])
+  @@index([workflowInstanceId])
+  @@map("workflow_steps")
+}
+
+model WorkflowEvent {
+  id                 String   @id @default(uuid()) @db.Uuid
+  workflowInstanceId String   @map("workflow_instance_id") @db.Uuid
+  eventName          String   @map("event_name") @db.VarChar(100)
+  payload            Json?
+  emittedAt          DateTime @default(now()) @map("emitted_at")
+
+  instance WorkflowInstance @relation(fields: [workflowInstanceId], references: [id], onDelete: Cascade)
+
+  @@index([workflowInstanceId])
+  @@map("workflow_events")
+}
+
+model Automation {
+  id             String   @id @default(uuid()) @db.Uuid
+  universityId   String   @map("university_id") @db.Uuid
+  eventId        String?  @map("event_id") @db.Uuid
+  name           String   @db.VarChar(255)
+  description    String?  @db.Text
+  cronExpression String?  @map("cron_expression") @db.VarChar(100)
+  triggerConfig  Json     @map("trigger_config")
+  actionConfig   Json     @map("action_config")
+  isEnabled      Boolean  @default(true) @map("is_enabled")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  university University      @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  event      Event?          @relation(fields: [universityId, eventId], references: [universityId, id], onDelete: SetNull)
+  runs       AutomationRun[]
+
+  @@index([universityId])
+  @@index([eventId])
+  @@map("automations")
+}
+
+model AutomationRun {
+  id           String              @id @default(uuid()) @db.Uuid
+  automationId String              @map("automation_id") @db.Uuid
+  status       AutomationRunStatus @default(SUCCESS)
+  triggerEvent String?             @map("trigger_event") @db.VarChar(100)
+  executionLog Json?               @map("execution_log")
+  durationMs   Int?                @map("duration_ms")
+  executedAt   DateTime            @default(now()) @map("executed_at")
+
+  automation Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
+
+  @@index([automationId])
+  @@map("automation_runs")
+}
+
+// =============================================================
+// MODULE 14: SECURITY, AUDIT, STATUS HISTORY & INFRASTRUCTURE
+// =============================================================
+
+enum ActorType {
+  USER
+  AGENT
+  SYSTEM
+  WORKFLOW
+  SCHEDULER
+}
+
+enum StorageProvider {
+  LOCAL
+  S3
+  GCS
+  AZURE
+}
+
+enum FilePermission {
+  READ
+  WRITE
+  ADMIN
+}
+
+enum OutboxStatus {
+  PENDING
+  PUBLISHED
+  FAILED
+  RETRYING
+}
+
+model ChannelIdentity {
+  id             String      @id @default(uuid()) @db.Uuid
+  userId         String      @map("user_id") @db.Uuid
+  universityId   String?     @map("university_id") @db.Uuid
+  channelType    ChannelType @map("channel_type")
+  externalUserId String      @map("external_user_id") @db.VarChar(255)
+  handle         String?     @db.VarChar(100)
+  isVerified     Boolean     @default(false) @map("is_verified")
+  metadata       Json?
+  verifiedAt     DateTime?   @map("verified_at")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  university University? @relation(fields: [universityId], references: [id], onDelete: SetNull)
+
+  @@unique([channelType, externalUserId])
+  @@index([userId])
+  @@index([universityId])
+  @@map("channel_identities")
+}
+
+model AuditLog {
+  id                String    @id @default(uuid()) @db.Uuid
+  universityId      String?   @map("university_id") @db.Uuid
+  userId            String?   @map("user_id") @db.Uuid
+  actorMembershipId String?   @map("actor_membership_id") @db.Uuid
+  actorType         ActorType @default(USER) @map("actor_type")
+  agentRunId        String?   @map("agent_run_id") @db.Uuid
+  correlationId     String?   @map("correlation_id") @db.VarChar(100)
+  action            String    @db.VarChar(100)
+  entityType        String    @map("entity_type") @db.VarChar(100)
+  entityId          String?   @map("entity_id") @db.Uuid
+  oldValues         Json?     @map("old_values")
+  newValues         Json?     @map("new_values")
+  ipAddress         String?   @map("ip_address") @db.VarChar(50)
+  userAgent         String?   @map("user_agent") @db.VarChar(500)
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  university      University?           @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  user            User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
+  actorMembership UniversityMembership? @relation("AuditActorMembership", fields: [actorMembershipId], references: [id], onDelete: SetNull)
+  agentRun        AgentRun?             @relation(fields: [agentRunId], references: [id], onDelete: SetNull)
+
+  @@index([universityId])
+  @@index([userId])
+  @@index([actorMembershipId])
+  @@index([agentRunId])
+  @@index([entityType, entityId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model EntityStatusHistory {
+  id                String    @id @default(uuid()) @db.Uuid
+  universityId      String    @map("university_id") @db.Uuid
+  entityType        String    @map("entity_type") @db.VarChar(100)
+  entityId          String    @map("entity_id") @db.Uuid
+  fromStatus        String?   @map("from_status") @db.VarChar(100)
+  toStatus          String    @map("to_status") @db.VarChar(100)
+  actorType         ActorType @default(USER) @map("actor_type")
+  actorMembershipId String?   @map("actor_membership_id") @db.Uuid
+  agentRunId        String?   @map("agent_run_id") @db.Uuid
+  reason            String?   @db.Text
+  metadata          Json?
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  university      University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  actorMembership UniversityMembership? @relation("StatusHistoryActor", fields: [universityId, actorMembershipId], references: [universityId, id], onDelete: SetNull)
+  agentRun        AgentRun?             @relation(fields: [universityId, agentRunId], references: [universityId, id], onDelete: SetNull)
+
+  @@index([universityId])
+  @@index([entityType, entityId, createdAt])
+  @@index([actorMembershipId])
+  @@index([agentRunId])
+  @@map("entity_status_histories")
+}
+
+model IdempotencyKey {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String?  @map("user_id") @db.Uuid
+  idempotencyKey String   @unique @map("idempotency_key") @db.VarChar(255)
+  requestPath    String   @map("request_path") @db.VarChar(255)
+  requestParams  Json?    @map("request_params")
+  responseStatus Int?     @map("response_status")
+  responseBody   Json?    @map("response_body")
+  expiresAt      DateTime @map("expires_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+model File {
+  id               String          @id @default(uuid()) @db.Uuid
+  universityId     String          @map("university_id") @db.Uuid
+  fileName         String          @map("file_name") @db.VarChar(255)
+  fileKey          String          @unique @map("file_key") @db.VarChar(500)
+  mimeType         String          @map("mime_type") @db.VarChar(100)
+  fileSizeBytes    BigInt          @map("file_size_bytes")
+  storageProvider  StorageProvider @default(LOCAL) @map("storage_provider")
+  storagePath      String          @map("storage_path") @db.Text
+  bucketName       String?         @map("bucket_name") @db.VarChar(100)
+  checksum         String?         @db.VarChar(100)
+  isPublic         Boolean         @default(false) @map("is_public")
+  uploadedByUserId String?         @map("uploaded_by_user_id") @db.Uuid
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+
+  university            University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  uploadedBy            User?                 @relation("FileUploader", fields: [uploadedByUserId], references: [id], onDelete: SetNull)
+  accessGrants          FileAccessGrant[]
+  messageAttachments    MessageAttachment[]   @relation("ChatMessageAttachmentFile")
+  eventDocuments        EventDocument[]       @relation("EventDocumentFile")
+  expenseReceipts       ExpenseReceipt[]      @relation("ExpenseReceiptFile")
+  submissionFiles       SubmissionFile[]      @relation("SubmissionAttachmentFile")
+  certificateTemplates  CertificateTemplate[] @relation("CertificateBackgroundFile")
+  issuedCertificates    Certificate[]         @relation("IssuedCertificateFile")
+
+  @@unique([universityId, id])
+  @@index([universityId])
+  @@index([uploadedByUserId])
+  @@index([mimeType])
+  @@map("files")
+}
+
+model FileAccessGrant {
+  id                     String         @id @default(uuid()) @db.Uuid
+  fileId                 String         @map("file_id") @db.Uuid
+  userId                 String?        @map("user_id") @db.Uuid
+  universityMembershipId String?        @map("university_membership_id") @db.Uuid
+  permission             FilePermission @default(READ)
+  grantedAt              DateTime       @default(now()) @map("granted_at")
+  expiresAt              DateTime?      @map("expires_at")
+
+  file       File                  @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  user       User?                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  membership UniversityMembership? @relation(fields: [universityMembershipId], references: [id], onDelete: Cascade)
+
+  @@index([fileId])
+  @@index([userId])
+  @@index([universityMembershipId])
+  @@map("file_access_grants")
+}
+
+model OutboxEvent {
+  id            String       @id @default(uuid()) @db.Uuid
+  universityId  String?      @map("university_id") @db.Uuid
+  aggregateType String       @map("aggregate_type") @db.VarChar(100)
+  aggregateId   String       @map("aggregate_id") @db.Uuid
+  eventType     String       @map("event_type") @db.VarChar(100)
+  payload       Json
+  status        OutboxStatus @default(PENDING)
+  retryCount    Int          @default(0) @map("retry_count")
+  scheduledFor  DateTime     @default(now()) @map("scheduled_for")
+  processedAt   DateTime?    @map("processed_at")
+  errorMessage  String?      @map("error_message") @db.Text
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  university University? @relation(fields: [universityId], references: [id], onDelete: Cascade)
+
+  @@index([universityId])
+  @@index([status, scheduledFor])
+  @@index([aggregateType, aggregateId])
+  @@map("outbox_events")
+}

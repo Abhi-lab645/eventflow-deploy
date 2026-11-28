@@ -1,0 +1,16 @@
+stage,persona_role,action_workflow,route_or_endpoint,expected_result,pass1_status,pass2_status
+Stage C1,Superadmin,Clean discovery & OTP login + Campus/Dept/Category + 23 Invitations,/institution & /api/institution/*,University configured with 0 prior operational rows,PASSED,PASSED
+Stage C2,All 23 Personas,Accept invite + register password + onboarding negatives + placement,/api/v1/auth/accept-invitation & /register,23 memberships ACTIVE & CSE placed,PASSED,PASSED
+Stage D,Organizer/Faculty/HOD,Draft Event -> Proposal v1/v2 -> Submit -> 2-step Approval,/events & /proposals & /approvals,Event APPROVED; self-approval & student approval 403,PASSED,PASSED
+Stage E,Organizer/UniAdmin,Create & Book Main Auditorium + Projector Kit + 3 Sessions,/venues & /resources & /schedule,Bookings APPROVED; conflict overlap 409/400,PASSED,PASSED
+Stage F,Organizer/FinOfficer,Allocate 100000 INR -> Expense Req 8000 INR -> Approve -> Pay -> Ledger,/events/:id/budget & /expenses,10000000 paise budget; 800000 paise expense SETTLED,PASSED,PASSED
+Stage G,Organizer/TeamLead/VolA,3 Teams + QR Operator assignment + 8 Kanban tasks TO_DO->DONE,/events/:id/teams & /tasks & /my-tasks,Staff & teams bound; tasks persisted DONE,PASSED,PASSED
+Stage H,HOD/Organizer/Students,Publish Event -> Reg Form cap=8 -> Open -> Cancel & FIFO Promote,/events/:id/register & /waitlist,8 CONFIRMED + 1 CANCELLED + 1 WAITLISTED + 9 Tickets,PASSED,PASSED
+Stage I,Organizer/Students,Publish Announcement to Registrants -> Real-time unread/read bell,/events/:id/announcements & /notifications,Notification unread -> read verified,PASSED,PASSED
+Stage J,Organizer/HOD,Complete Readiness Checklist -> Close Reg -> Start Event ONGOING,/events/:id/readiness & /lifecycle-status,Event status ONGOING; student gatekeeper 403,PASSED,PASSED
+Stage K,QR Operator/Organizer,Check in 7/8 (87.5%) + 18 session scans + 4 negatives + Incident,/events/:id/check-in & /attendance & /incidents,7 event + 18 session check-ins; Incident RESOLVED,PASSED,PASSED
+Stage L,Organizer/Students/Judges,5-crit Rubric + 2 Judges + 3 PDF Submissions + 6 Scores + Complete Event,/events/:id/judging & /results & /submit,Avg 91/83/75 published; Event COMPLETED,PASSED,PASSED
+Stage M,Organizer/Students/FinOfficer,Certs (10+1 revoked) + 5 Feedback NPS=0 + Analytics + PDF Report + Settle,/certificates & /feedback & /reports & /post-event,10 ISSUED PDFs + QR verify; NPS 0; PDF report; Settlement SETTLED,PASSED,PASSED
+Stage N,Admin/FinOfficer/Student,Closed historical audit & student sidebar scope,/events/:id & PostgreSQL audit,COMPLETED & SETTLED persisted; student sidebar clean,PASSED,PASSED
+Stage P,Tenant B / Student / Vol,Cross-tenant UI/API/File + Postgres eventflow_app RLS + RBAC,/api/events/* & /api/files/* & SQL RLS,0 cross-tenant rows; file ACL 401/403; RBAC 403,PASSED,PASSED
+Stage Q,Anon / Organizer / Student,390px..1920px responsiveness + Light-only theme + 404/invalid recovery,/login /dashboard /events/* /verify/*,0 horizontal overflow; light-only; zero page errors,PASSED,PASSED

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "scenario-d-post-event-closeout",
+  "scenario": "D",
+  "title": "Scenario D: Post-Event Close-Out, Certificate Generation & Financial Settlement",
+  "description": "Deterministic transcript of event lead initiating post-event wrap-up, attendance verification, certificate distribution, and finance officer budget settlement.",
+  "turns": [
+    {
+      "id": "turn-1-verify-attendance-and-results",
+      "description": "Event lead requests certificate generation; Agent audits attendance records",
+      "expectedRequest": {
+        "modelSlot": "FAST",
+        "userMessageContains": "generate certificates",
+        "allowedTools": ["attendance_audit_verified", "certificates_prepare_batch"]
+      },
+      "mockResponse": {
+        "text": "184 attendees verified by volunteer check-ins. Prepared certificate batch for verified participants.",
+        "toolCalls": [
+          {
+            "name": "certificates_prepare_batch",
+            "arguments": {
+              "eventId": "44444444-4444-4444-4444-444444444444",
+              "templateId": "cert-excellence-2027",
+              "recipientCount": 184
+            }
+          }
+        ],
+        "usage": {
+          "promptTokens": 190,
+          "completionTokens": 65,
+          "totalTokens": 255
+        },
+        "publicSummary": "Verified attendance logs and prepared batch certificate issuance."
+      }
+    },
+    {
+      "id": "turn-2-financial-settlement",
+      "description": "Finance officer audits actual expenses against initial allocation and executes final settlement",
+      "expectedRequest": {
+        "modelSlot": "REASONING",
+        "userMessageContains": "finalize settlement",
+        "allowedTools": ["budget_audit_actuals", "finance_close_settlement"]
+      },
+      "mockResponse": {
+        "text": "Final actual expense audit: ₹46,250 spent of ₹50,000 allocated. Surplus ₹3,750 will be returned to the Department reserve fund upon Tier 3 confirmation.",
+        "toolCalls": [
+          {
+            "name": "finance_close_settlement",
+            "arguments": {
+              "eventId": "44444444-4444-4444-4444-444444444444",
+              "spentPaise": 4625000,
+              "surplusPaise": 375000
+            }
+          }
+        ],
+        "usage": {
+          "promptTokens": 450,
+          "completionTokens": 115,
+          "totalTokens": 565
+        },
+        "publicSummary": "Reconciled event financial actuals and queued settlement confirmation."
+      },
+      "pendingDomainDependency": "Prompt 43 FinanceSettlementSpecialist tools"
+    }
+  ]
+}
+
