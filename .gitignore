@@ -67,3 +67,5 @@ doc/qa/real-world-lifecycle/evidence/browser-traces/
 doc/qa/real-world-lifecycle/evidence/network/
 doc/qa/real-world-lifecycle/evidence/screenshots/
 .neon
+.vercel
+.env*
